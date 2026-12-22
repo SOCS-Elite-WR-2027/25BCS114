@@ -1,6 +1,7 @@
-# Source-Code/
+# PawPulse — Source-Code/
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The PawPulse Flutter application lives here. All `flutter` commands run from this folder.
+The Common Template counter demo and Material theme are kept as the starting point.
 
 ```powershell
 cd Source-Code
