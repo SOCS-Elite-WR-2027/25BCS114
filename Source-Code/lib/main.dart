@@ -1,51 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'theme/paw_pulse_colors.dart';
+import 'theme/paw_pulse_styles.dart';
+import 'theme/paw_pulse_theme.dart';
+import 'widgets/paw_pulse_components.dart';
+import 'widgets/paw_pulse_logo.dart';
+
 void main() {
   runApp(const MyApp());
 }
 
+/// Root PawPulse application, styled with the shared Material 3 theme.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'PawPulse',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: PawPulseTheme.light,
+      darkTheme: PawPulseTheme.dark,
+      themeMode: ThemeMode.system,
       home: const MyHomePage(title: 'PawPulse Home Page'),
     );
   }
 }
 
+/// Home screen: PawPulse branding around the Common Template counter demo.
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
 
   final String title;
 
@@ -58,64 +41,175 @@ class _MyHomePageState extends State<MyHomePage> {
 
   void _incrementCounter() {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
       _counter++;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+        title: PawPulseLogo(
+          size: 30,
+          tagline: 'Pet care companion',
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.pets_rounded),
+            tooltip: 'About PawPulse',
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('PawPulse - gentle care for every pet')),
             ),
-          ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(PawPulseSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PawPulseHero(title: widget.title),
+              const SizedBox(height: PawPulseSpacing.lg),
+              PawPulseSectionHeader(title: 'Daily care'),
+              const SizedBox(height: PawPulseSpacing.sm),
+              Row(
+                children: [
+                  const Expanded(
+                    child: PawPulseCareTile(
+                      icon: Icons.favorite_rounded,
+                      label: 'Wellness',
+                      value: 'Happy',
+                      tint: PawPulseColors.coralSoft,
+                    ),
+                  ),
+                  const SizedBox(width: PawPulseSpacing.sm),
+                  const Expanded(
+                    child: PawPulseCareTile(
+                      icon: Icons.directions_walk_rounded,
+                      label: 'Activity',
+                      value: 'Active',
+                    ),
+                  ),
+                  const SizedBox(width: PawPulseSpacing.sm),
+                  const Expanded(
+                    child: PawPulseCareTile(
+                      icon: Icons.medical_services_rounded,
+                      label: 'Checkups',
+                      value: 'On track',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: PawPulseSpacing.lg),
+              PawPulseSectionHeader(title: 'PawPulse check-in'),
+              const SizedBox(height: PawPulseSpacing.sm),
+              PawPulseCard(
+                icon: Icons.pets_rounded,
+                title: 'Your pet care pulse',
+                subtitle: 'A friendly place to track little moments',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('You have pushed the button this many times:'),
+                    const SizedBox(height: PawPulseSpacing.xs),
+                    Text(
+                      '$_counter',
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: scheme.primary,
+                          ),
+                    ),
+                    const SizedBox(height: PawPulseSpacing.md),
+                    PawPulsePrimaryButton(
+                      label: 'Log a happy moment',
+                      icon: Icons.favorite_border_rounded,
+                      expanded: true,
+                      onPressed: _incrementCounter,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _incrementCounter,
         tooltip: 'Increment',
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+/// Teal brand banner with a subtle paw watermark and tagline.
+class _PawPulseHero extends StatelessWidget {
+  const _PawPulseHero({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(PawPulseRadii.lg),
+        gradient: const LinearGradient(
+          colors: [PawPulseColors.teal, PawPulseColors.tealDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(PawPulseRadii.lg),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -18,
+              top: -18,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.16,
+                  child: SizedBox.square(
+                    dimension: 150,
+                    child: CustomPaint(
+                      painter: PawPulsePawPainter(
+                        color: PawPulseColors.white,
+                        accentColor: PawPulseColors.coral,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(PawPulseSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title.toUpperCase(),
+                    style: const TextStyle(
+                      color: PawPulseColors.mint,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: PawPulseSpacing.sm),
+                  PawPulseLogo(
+                    size: 46,
+                    tagline: 'Gentle care for every wag & purr',
+                    color: PawPulseColors.white,
+                    wordmarkColor: PawPulseColors.white,
+                    accentColor: PawPulseColors.coral,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
