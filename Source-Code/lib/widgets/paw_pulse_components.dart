@@ -67,7 +67,10 @@ class PawPulseCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null || title != null || subtitle != null || trailing != null)
+          if (icon != null ||
+              title != null ||
+              subtitle != null ||
+              trailing != null)
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -81,13 +84,20 @@ class PawPulseCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (title != null)
-                        Text(title!, style: PawPulseTextStyles.sectionTitle(scheme.onSurface)),
+                        Text(
+                          title!,
+                          style: PawPulseTextStyles.sectionTitle(
+                            scheme.onSurface,
+                          ),
+                        ),
                       if (subtitle != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             subtitle!,
-                            style: PawPulseTextStyles.caption(scheme.onSurfaceVariant),
+                            style: PawPulseTextStyles.caption(
+                              scheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                     ],
@@ -96,7 +106,10 @@ class PawPulseCard extends StatelessWidget {
                 ?trailing,
               ],
             ),
-          if (icon != null || title != null || subtitle != null || trailing != null)
+          if (icon != null ||
+              title != null ||
+              subtitle != null ||
+              trailing != null)
             if (child != null) const SizedBox(height: PawPulseSpacing.md),
           ?child,
         ],
@@ -105,9 +118,7 @@ class PawPulseCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: onTap != null
-          ? InkWell(onTap: onTap, child: content)
-          : content,
+      child: onTap != null ? InkWell(onTap: onTap, child: content) : content,
     );
   }
 }
@@ -158,12 +169,14 @@ class PawPulseSectionHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Expanded(child: Text(title, style: PawPulseTextStyles.sectionTitle(scheme.onSurface))),
-        if (actionLabel != null)
-          TextButton(
-            onPressed: onActionPressed,
-            child: Text(actionLabel!),
+        Expanded(
+          child: Text(
+            title,
+            style: PawPulseTextStyles.sectionTitle(scheme.onSurface),
           ),
+        ),
+        if (actionLabel != null)
+          TextButton(onPressed: onActionPressed, child: Text(actionLabel!)),
       ],
     );
   }
@@ -208,9 +221,15 @@ class PawPulseCareTile extends StatelessWidget {
                 : scheme.onPrimaryContainer,
           ),
           const SizedBox(height: PawPulseSpacing.sm),
-          Text(value, style: PawPulseTextStyles.brandTitle(scheme.onSurface, 18)),
+          Text(
+            value,
+            style: PawPulseTextStyles.brandTitle(scheme.onSurface, 18),
+          ),
           const SizedBox(height: 2),
-          Text(label, style: PawPulseTextStyles.caption(scheme.onSurfaceVariant)),
+          Text(
+            label,
+            style: PawPulseTextStyles.caption(scheme.onSurfaceVariant),
+          ),
         ],
       ),
     );

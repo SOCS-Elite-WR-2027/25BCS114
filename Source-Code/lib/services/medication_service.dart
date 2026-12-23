@@ -4,15 +4,17 @@ import 'db_service.dart';
 
 class MedicationService {
   MedicationService({AuthService? auth, DbService? db})
-      : _auth = auth ?? AuthService.instance,
-        _db = db ?? DbService.instance;
+    : _auth = auth ?? AuthService.instance,
+      _db = db ?? DbService.instance;
 
   final AuthService _auth;
   final DbService _db;
 
   Future<int> addMedication(Medication medication) async {
     final user = await _auth.getCurrentUser();
-    if (user == null) throw Exception('Please sign in before adding a medication.');
+    if (user == null) {
+      throw Exception('Please sign in before adding a medication.');
+    }
     final db = await _db.database;
     final map = medication.toMap();
     map['user_id'] = user.id;
@@ -22,7 +24,9 @@ class MedicationService {
 
   Future<void> updateMedication(Medication medication) async {
     final user = await _auth.getCurrentUser();
-    if (user == null || medication.id == null) throw Exception('Unable to update medication.');
+    if (user == null || medication.id == null) {
+      throw Exception('Unable to update medication.');
+    }
     final db = await _db.database;
     final map = medication.toMap();
     map.remove('id');
@@ -39,7 +43,11 @@ class MedicationService {
     final user = await _auth.getCurrentUser();
     if (user == null) return;
     final db = await _db.database;
-    await db.delete('medications', where: 'id = ? AND user_id = ?', whereArgs: [id, user.id]);
+    await db.delete(
+      'medications',
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, user.id],
+    );
   }
 
   Future<List<Medication>> getMedications({int? petId}) async {
@@ -52,7 +60,12 @@ class MedicationService {
       where.write(' AND pet_id = ?');
       args.add(petId);
     }
-    final rows = await db.query('medications', where: where.toString(), whereArgs: args, orderBy: 'created_at DESC');
+    final rows = await db.query(
+      'medications',
+      where: where.toString(),
+      whereArgs: args,
+      orderBy: 'created_at DESC',
+    );
     return rows.map(Medication.fromMap).toList();
   }
 
@@ -60,7 +73,12 @@ class MedicationService {
     final user = await _auth.getCurrentUser();
     if (user == null) return null;
     final db = await _db.database;
-    final rows = await db.query('medications', where: 'id = ? AND user_id = ?', whereArgs: [id, user.id], limit: 1);
+    final rows = await db.query(
+      'medications',
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, user.id],
+      limit: 1,
+    );
     if (rows.isEmpty) return null;
     return Medication.fromMap(rows.first);
   }
@@ -73,10 +91,16 @@ class MedicationService {
   }) async {
     final user = await _auth.getCurrentUser();
     if (user == null) throw Exception('Please sign in.');
-    if (remainingQuantity < 0) throw Exception('Remaining quantity cannot be negative.');
-    if (totalQuantity != null && totalQuantity < 0) throw Exception('Total quantity cannot be negative.');
+    if (remainingQuantity < 0) {
+      throw Exception('Remaining quantity cannot be negative.');
+    }
+    if (totalQuantity != null && totalQuantity < 0) {
+      throw Exception('Total quantity cannot be negative.');
+    }
     if (totalQuantity != null && remainingQuantity > totalQuantity) {
-      throw Exception('Remaining quantity cannot be greater than total quantity.');
+      throw Exception(
+        'Remaining quantity cannot be greater than total quantity.',
+      );
     }
     final db = await _db.database;
     await db.update(

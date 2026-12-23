@@ -1,4 +1,4 @@
-﻿class SideEffect {
+class SideEffect {
   const SideEffect({
     this.id,
     required this.userId,
@@ -24,26 +24,26 @@
   final String? medicationName;
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'user_id': userId,
-        'pet_id': petId,
-        'medication_id': medicationId,
-        'symptoms': symptoms,
-        'observed_at': observedAt,
-        'severity': severity,
-        'notes': notes,
-      };
+    'id': id,
+    'user_id': userId,
+    'pet_id': petId,
+    'medication_id': medicationId,
+    'symptoms': symptoms,
+    'observed_at': observedAt,
+    'severity': severity,
+    'notes': notes,
+  };
 
   factory SideEffect.fromMap(Map<String, Object?> map) => SideEffect(
-        id: map['id'] as int?,
-        userId: map['user_id'] as int,
-        petId: map['pet_id'] as int,
-        medicationId: map['medication_id'] as int,
-        symptoms: (map['symptoms'] as String?) ?? '',
-        observedAt: (map['observed_at'] as String?) ?? '',
-        severity: (map['severity'] as String?) ?? '',
-        notes: (map['notes'] as String?) ?? '',
-        petName: map['pet_name'] as String?,
-        medicationName: map['medication_name'] as String?,
-      );
+    id: map['id'] as int?,
+    userId: map['user_id'] as int,
+    petId: map['pet_id'] as int,
+    medicationId: map['medication_id'] as int,
+    symptoms: (map['symptoms'] as String?) ?? '',
+    observedAt: (map['observed_at'] as String?) ?? '',
+    severity: (map['severity'] as String?) ?? '',
+    notes: (map['notes'] as String?) ?? '',
+    petName: map['pet_name'] as String?,
+    medicationName: map['medication_name'] as String?,
+  );
 }

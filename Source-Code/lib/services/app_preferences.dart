@@ -10,19 +10,22 @@ class AppPreferences {
   static const _selectedPetPrefix = 'selected_pet_v1_';
   static const _remindersEnabledKey = 'reminders_enabled_v1';
   static const _reminderLeadMinutesKey = 'reminder_lead_minutes_v1';
+  static const _themeModeKey = 'theme_mode_v1';
 
   static Future<AppPreferences> load() async {
     final prefs = await SharedPreferences.getInstance();
     return AppPreferences(prefs);
   }
 
-  bool get onboardingComplete => _prefs.getBool(_onboardingCompleteKey) ?? false;
+  bool get onboardingComplete =>
+      _prefs.getBool(_onboardingCompleteKey) ?? false;
 
   Future<void> setOnboardingComplete(bool value) async {
     await _prefs.setBool(_onboardingCompleteKey, value);
   }
 
-  int? selectedPetIdForUser(int userId) => _prefs.getInt('$_selectedPetPrefix$userId');
+  int? selectedPetIdForUser(int userId) =>
+      _prefs.getInt('$_selectedPetPrefix$userId');
 
   Future<void> setSelectedPetIdForUser(int userId, int? petId) async {
     final key = '$_selectedPetPrefix$userId';
@@ -44,5 +47,12 @@ class AppPreferences {
 
   Future<void> setReminderLeadMinutes(int value) async {
     await _prefs.setInt(_reminderLeadMinutesKey, value);
+  }
+
+  /// 'system' | 'light' | 'dark'
+  String get themeMode => _prefs.getString(_themeModeKey) ?? 'system';
+
+  Future<void> setThemeMode(String value) async {
+    await _prefs.setString(_themeModeKey, value);
   }
 }

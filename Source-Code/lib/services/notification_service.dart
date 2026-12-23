@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -13,7 +13,8 @@ class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
   static const _channelId = 'pawpulse_med_reminders';
@@ -44,7 +45,10 @@ class NotificationService {
   Future<bool> requestPermission() async {
     await init();
     if (kIsWeb) return false;
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     final granted = await androidPlugin?.requestNotificationsPermission();
     return granted ?? true;
   }
@@ -52,7 +56,10 @@ class NotificationService {
   Future<bool> areNotificationsEnabled() async {
     await init();
     if (kIsWeb) return false;
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     final enabled = await androidPlugin?.areNotificationsEnabled();
     return enabled ?? true;
   }
@@ -70,19 +77,30 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
     final start = DateTime.tryParse(medication.startDate);
     if (start == null) return;
-    final end = medication.endDate == null ? null : DateTime.tryParse(medication.endDate!);
+    final end = medication.endDate == null
+        ? null
+        : DateTime.tryParse(medication.endDate!);
     final times = medication.scheduleTimes;
     if (times.isEmpty) return;
-    final days = medication.scheduleDays.map(_weekdayFromShort).whereType<int>().toSet();
+    final days = medication.scheduleDays
+        .map(_weekdayFromShort)
+        .whereType<int>()
+        .toSet();
 
     final petName = pet?.name ?? 'your pet';
     final body = '$petName: ${medication.name} (${medication.dosageLabel})';
 
     // Schedule next 30 days worth of occurrences (bounded) to avoid infinite scheduling.
     for (var dayOffset = 0; dayOffset < 30; dayOffset++) {
-      final date = DateTime(start.year, start.month, start.day).add(Duration(days: dayOffset));
+      final date = DateTime(
+        start.year,
+        start.month,
+        start.day,
+      ).add(Duration(days: dayOffset));
       if (date.isBefore(DateTime(now.year, now.month, now.day))) continue;
-      if (end != null && date.isAfter(DateTime(end.year, end.month, end.day))) continue;
+      if (end != null && date.isAfter(DateTime(end.year, end.month, end.day))) {
+        continue;
+      }
 
       final weekdayOk = switch (medication.frequencyType) {
         'weekly' || 'custom' => days.contains(date.weekday),
@@ -96,8 +114,14 @@ class NotificationService {
         final hour = int.tryParse(parts[0]);
         final minute = int.tryParse(parts[1]);
         if (hour == null || minute == null) continue;
-        final scheduled = tz.TZDateTime(tz.local, date.year, date.month, date.day, hour, minute)
-            .subtract(Duration(minutes: leadMinutes));
+        final scheduled = tz.TZDateTime(
+          tz.local,
+          date.year,
+          date.month,
+          date.day,
+          hour,
+          minute,
+        ).subtract(Duration(minutes: leadMinutes));
         if (!scheduled.isAfter(now)) continue;
         final id = _notificationId(medication.id!, dayOffset, i);
         await _plugin.zonedSchedule(

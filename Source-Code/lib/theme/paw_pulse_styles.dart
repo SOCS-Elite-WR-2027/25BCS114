@@ -19,20 +19,12 @@ abstract final class PawPulseSpacing {
 abstract final class PawPulseShadows {
   /// Gentle teal-tinted shadow for elevated cards.
   static const List<BoxShadow> soft = [
-    BoxShadow(
-      color: Color(0x142BA79B),
-      blurRadius: 20,
-      offset: Offset(0, 8),
-    ),
+    BoxShadow(color: Color(0x142BA79B), blurRadius: 20, offset: Offset(0, 8)),
   ];
 
   /// Subtle shadow for floating action buttons and chips.
   static const List<BoxShadow> button = [
-    BoxShadow(
-      color: Color(0x292BA79B),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
+    BoxShadow(color: Color(0x292BA79B), blurRadius: 12, offset: Offset(0, 4)),
   ];
 }
 

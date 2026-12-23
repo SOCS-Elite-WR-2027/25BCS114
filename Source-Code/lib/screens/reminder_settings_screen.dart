@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/app_preferences.dart';
 import '../services/notification_service.dart';
@@ -28,7 +28,8 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
 
   Future<void> _load() async {
     final prefs = await AppPreferences.load();
-    final permission = await NotificationService.instance.areNotificationsEnabled();
+    final permission = await NotificationService.instance
+        .areNotificationsEnabled();
     if (!mounted) return;
     setState(() {
       _enabled = prefs.remindersEnabled;
@@ -43,7 +44,13 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
     if (!mounted) return;
     setState(() => _permissionGranted = granted);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(granted ? 'Notification permission granted.' : 'Notification permission not granted.')),
+      SnackBar(
+        content: Text(
+          granted
+              ? 'Notification permission granted.'
+              : 'Notification permission not granted.',
+        ),
+      ),
     );
   }
 
@@ -55,11 +62,14 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
       await prefs.setReminderLeadMinutes(_leadMinutes);
       await NotificationService.instance.rescheduleAllActiveMedications();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reminder settings saved.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Reminder settings saved.')));
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save settings: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not save settings: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -89,7 +99,9 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Enable reminders'),
-                        subtitle: const Text('Turn medication reminder notifications on or off'),
+                        subtitle: const Text(
+                          'Turn medication reminder notifications on or off',
+                        ),
                         value: _enabled,
                         onChanged: (v) => setState(() => _enabled = v),
                       ),
@@ -101,9 +113,16 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                           prefixIcon: Icon(Icons.schedule_outlined),
                         ),
                         items: _leadOptions
-                            .map((m) => DropdownMenuItem<int>(value: m, child: Text(_leadLabel(m))))
+                            .map(
+                              (m) => DropdownMenuItem<int>(
+                                value: m,
+                                child: Text(_leadLabel(m)),
+                              ),
+                            )
                             .toList(),
-                        onChanged: _enabled ? (v) => setState(() => _leadMinutes = v ?? 0) : null,
+                        onChanged: _enabled
+                            ? (v) => setState(() => _leadMinutes = v ?? 0)
+                            : null,
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -125,8 +144,8 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                         _permissionGranted == null
                             ? 'Permission status: unknown'
                             : _permissionGranted == true
-                                ? 'Permission status: allowed'
-                                : 'Permission status: not allowed',
+                            ? 'Permission status: allowed'
+                            : 'Permission status: not allowed',
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -141,7 +160,11 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                 FilledButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: _saving
-                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.save_outlined),
                   label: Text(_saving ? 'Saving...' : 'Save settings'),
                 ),

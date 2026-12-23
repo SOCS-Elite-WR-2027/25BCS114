@@ -39,7 +39,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _error = null;
     });
     try {
-      await AuthService.instance.register(name: _name.text, email: _email.text, password: _password.text);
+      await AuthService.instance.register(
+        name: _name.text,
+        email: _email.text,
+        password: _password.text,
+      );
       if (!mounted) return;
       widget.onAuthSuccess?.call();
       Navigator.of(context).pop(true);
@@ -64,19 +68,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Create your PawPulse account', style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  'Create your PawPulse account',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
                 const SizedBox(height: 8),
-                const Text('Your account keeps your pet medication records private on this device.'),
+                const Text(
+                  'Your account keeps your pet medication records private on this device.',
+                ),
                 const SizedBox(height: 24),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   ),
                 TextFormField(
                   controller: _name,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline_rounded)),
+                  decoration: const InputDecoration(
+                    labelText: 'Full name',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
                   validator: (v) {
                     final value = (v ?? '').trim();
                     if (value.isEmpty) return 'Name is required.';
@@ -89,11 +106,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
                   validator: (v) {
                     final value = (v ?? '').trim();
                     if (value.isEmpty) return 'Email is required.';
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) return 'Enter a valid email address.';
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value)) {
+                      return 'Enter a valid email address.';
+                    }
                     return null;
                   },
                 ),
@@ -107,15 +130,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscure = !_obscure),
-                      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
                       tooltip: _obscure ? 'Show password' : 'Hide password',
                     ),
                   ),
                   validator: (v) {
                     final value = v ?? '';
                     if (value.isEmpty) return 'Password is required.';
-                    if (value.length < 8) return 'Password must be at least 8 characters.';
-                    if (!RegExp(r'[A-Za-z]').hasMatch(value) || !RegExp(r'\d').hasMatch(value)) {
+                    if (value.length < 8) {
+                      return 'Password must be at least 8 characters.';
+                    }
+                    if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
+                        !RegExp(r'\d').hasMatch(value)) {
                       return 'Use letters and numbers for a stronger password.';
                     }
                     return null;
@@ -131,13 +161,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Confirm password',
                     prefixIcon: const Icon(Icons.lock_reset_rounded),
                     suffixIcon: IconButton(
-                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                      icon: Icon(_obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                      tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+                      onPressed: () =>
+                          setState(() => _obscureConfirm = !_obscureConfirm),
+                      icon: Icon(
+                        _obscureConfirm
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      tooltip: _obscureConfirm
+                          ? 'Show password'
+                          : 'Hide password',
                     ),
                   ),
                   validator: (v) {
-                    if ((v ?? '').isEmpty) return 'Please confirm your password.';
+                    if ((v ?? '').isEmpty) {
+                      return 'Please confirm your password.';
+                    }
                     if (v != _password.text) return 'Passwords do not match.';
                     return null;
                   },
@@ -146,7 +185,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 FilledButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
-                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Create account'),
                 ),
               ],

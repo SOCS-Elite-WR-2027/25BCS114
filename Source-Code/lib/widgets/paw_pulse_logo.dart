@@ -5,10 +5,7 @@ import '../theme/paw_pulse_styles.dart';
 
 /// Draws PawPulse's paw-inspired mark from simple canvas shapes (no image assets).
 class PawPulsePawPainter extends CustomPainter {
-  const PawPulsePawPainter({
-    required this.color,
-    this.accentColor,
-  });
+  const PawPulsePawPainter({required this.color, this.accentColor});
 
   final Color color;
   final Color? accentColor;
@@ -43,22 +40,82 @@ class PawPulsePawPainter extends CustomPainter {
     // Main paw pad: a soft, rounded heart-like bean.
     final pad = Path()
       ..moveTo(50 * scale, 44 * scale)
-      ..cubicTo(72 * scale, 44 * scale, 84 * scale, 57 * scale, 82 * scale, 72 * scale)
-      ..cubicTo(80 * scale, 85 * scale, 68 * scale, 91 * scale, 50 * scale, 91 * scale)
-      ..cubicTo(32 * scale, 91 * scale, 20 * scale, 85 * scale, 18 * scale, 72 * scale)
-      ..cubicTo(16 * scale, 57 * scale, 28 * scale, 44 * scale, 50 * scale, 44 * scale)
+      ..cubicTo(
+        72 * scale,
+        44 * scale,
+        84 * scale,
+        57 * scale,
+        82 * scale,
+        72 * scale,
+      )
+      ..cubicTo(
+        80 * scale,
+        85 * scale,
+        68 * scale,
+        91 * scale,
+        50 * scale,
+        91 * scale,
+      )
+      ..cubicTo(
+        32 * scale,
+        91 * scale,
+        20 * scale,
+        85 * scale,
+        18 * scale,
+        72 * scale,
+      )
+      ..cubicTo(
+        16 * scale,
+        57 * scale,
+        28 * scale,
+        44 * scale,
+        50 * scale,
+        44 * scale,
+      )
       ..close();
     canvas.drawPath(pad, paint);
 
     // Four toe beans arranged in a friendly arch.
-    _drawBean(canvas, cx: 20, cy: 36, rx: 8.5, ry: 12, angle: -0.48,
-        paint: paint, scale: scale);
-    _drawBean(canvas, cx: 39, cy: 24, rx: 9, ry: 13, angle: -0.18,
-        paint: paint, scale: scale);
-    _drawBean(canvas, cx: 61, cy: 24, rx: 9, ry: 13, angle: 0.18,
-        paint: paint, scale: scale);
-    _drawBean(canvas, cx: 80, cy: 36, rx: 8.5, ry: 12, angle: 0.48,
-        paint: paint, scale: scale);
+    _drawBean(
+      canvas,
+      cx: 20,
+      cy: 36,
+      rx: 8.5,
+      ry: 12,
+      angle: -0.48,
+      paint: paint,
+      scale: scale,
+    );
+    _drawBean(
+      canvas,
+      cx: 39,
+      cy: 24,
+      rx: 9,
+      ry: 13,
+      angle: -0.18,
+      paint: paint,
+      scale: scale,
+    );
+    _drawBean(
+      canvas,
+      cx: 61,
+      cy: 24,
+      rx: 9,
+      ry: 13,
+      angle: 0.18,
+      paint: paint,
+      scale: scale,
+    );
+    _drawBean(
+      canvas,
+      cx: 80,
+      cy: 36,
+      rx: 8.5,
+      ry: 12,
+      angle: 0.48,
+      paint: paint,
+      scale: scale,
+    );
 
     // Small warm accent dot gives the mark a playful pulse.
     if (accentColor != null) {
@@ -131,10 +188,19 @@ class PawPulseLogo extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Paw', style: PawPulseTextStyles.brandTitle(titleColor, size * 0.62)),
+                  Text(
+                    'Paw',
+                    style: PawPulseTextStyles.brandTitle(
+                      titleColor,
+                      size * 0.62,
+                    ),
+                  ),
                   Text(
                     'Pulse',
-                    style: PawPulseTextStyles.brandTitle(markColor, size * 0.62),
+                    style: PawPulseTextStyles.brandTitle(
+                      markColor,
+                      size * 0.62,
+                    ),
                   ),
                 ],
               ),
@@ -143,9 +209,8 @@ class PawPulseLogo extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     tagline!,
-                    style: PawPulseTextStyles.caption(
-                      scheme.onSurfaceVariant,
-                    ).copyWith(fontSize: size * 0.3),
+                    style: PawPulseTextStyles.caption(scheme.onSurfaceVariant)
+                        .copyWith(fontSize: size * 0.3),
                   ),
                 ),
             ],

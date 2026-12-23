@@ -32,38 +32,38 @@ class Pet {
   final String createdAt;
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'user_id': userId,
-        'name': name,
-        'type': type,
-        'breed': breed,
-        'date_of_birth': dateOfBirth,
-        'age_text': ageText,
-        'gender': gender,
-        'weight_kg': weightKg,
-        'allergies': allergies,
-        'medical_conditions': medicalConditions,
-        'notes': notes,
-        'photo_path': photoPath,
-        'created_at': createdAt,
-      };
+    'id': id,
+    'user_id': userId,
+    'name': name,
+    'type': type,
+    'breed': breed,
+    'date_of_birth': dateOfBirth,
+    'age_text': ageText,
+    'gender': gender,
+    'weight_kg': weightKg,
+    'allergies': allergies,
+    'medical_conditions': medicalConditions,
+    'notes': notes,
+    'photo_path': photoPath,
+    'created_at': createdAt,
+  };
 
   factory Pet.fromMap(Map<String, Object?> map) => Pet(
-        id: map['id'] as int?,
-        userId: map['user_id'] as int,
-        name: (map['name'] as String?) ?? '',
-        type: (map['type'] as String?) ?? '',
-        breed: (map['breed'] as String?) ?? '',
-        dateOfBirth: map['date_of_birth'] as String?,
-        ageText: map['age_text'] as String?,
-        gender: (map['gender'] as String?) ?? '',
-        weightKg: (map['weight_kg'] as num?)?.toDouble(),
-        allergies: (map['allergies'] as String?) ?? '',
-        medicalConditions: (map['medical_conditions'] as String?) ?? '',
-        notes: (map['notes'] as String?) ?? '',
-        photoPath: map['photo_path'] as String?,
-        createdAt: (map['created_at'] as String?) ?? '',
-      );
+    id: map['id'] as int?,
+    userId: map['user_id'] as int,
+    name: (map['name'] as String?) ?? '',
+    type: (map['type'] as String?) ?? '',
+    breed: (map['breed'] as String?) ?? '',
+    dateOfBirth: map['date_of_birth'] as String?,
+    ageText: map['age_text'] as String?,
+    gender: (map['gender'] as String?) ?? '',
+    weightKg: (map['weight_kg'] as num?)?.toDouble(),
+    allergies: (map['allergies'] as String?) ?? '',
+    medicalConditions: (map['medical_conditions'] as String?) ?? '',
+    notes: (map['notes'] as String?) ?? '',
+    photoPath: map['photo_path'] as String?,
+    createdAt: (map['created_at'] as String?) ?? '',
+  );
 
   String get ageOrDobLabel {
     if (dateOfBirth != null && dateOfBirth!.isNotEmpty) return dateOfBirth!;
@@ -71,4 +71,3 @@ class Pet {
     return 'Not specified';
   }
 }
-

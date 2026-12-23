@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/medication.dart';
 import '../services/dose_log_service.dart';
@@ -42,10 +42,19 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_when));
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_when),
+    );
     if (picked == null) return;
     setState(() {
-      _when = DateTime(_when.year, _when.month, _when.day, picked.hour, picked.minute);
+      _when = DateTime(
+        _when.year,
+        _when.month,
+        _when.day,
+        picked.hour,
+        picked.minute,
+      );
     });
   }
 
@@ -63,7 +72,8 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not log dose: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not log dose: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -72,22 +82,43 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
   @override
   Widget build(BuildContext context) {
     final med = widget.medication;
-    final timeLabel = '${_when.hour.toString().padLeft(2, '0')}:${_when.minute.toString().padLeft(2, '0')}';
+    final timeLabel =
+        '${_when.hour.toString().padLeft(2, '0')}:${_when.minute.toString().padLeft(2, '0')}';
     return Padding(
-      padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: MediaQuery.of(context).viewInsets.bottom + 16),
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Log dose', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          Text('${med.name} • ${med.dosageLabel}', style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            '${med.name} • ${med.dosageLabel}',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const SizedBox(height: 12),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'given', label: Text('Given'), icon: Icon(Icons.check_circle_outline)),
-              ButtonSegment(value: 'skipped', label: Text('Skipped'), icon: Icon(Icons.skip_next_outlined)),
-              ButtonSegment(value: 'missed', label: Text('Missed'), icon: Icon(Icons.error_outline)),
+              ButtonSegment(
+                value: 'given',
+                label: Text('Given'),
+                icon: Icon(Icons.check_circle_outline),
+              ),
+              ButtonSegment(
+                value: 'skipped',
+                label: Text('Skipped'),
+                icon: Icon(Icons.skip_next_outlined),
+              ),
+              ButtonSegment(
+                value: 'missed',
+                label: Text('Missed'),
+                icon: Icon(Icons.error_outline),
+              ),
             ],
             selected: {_status},
             onSelectionChanged: (v) => setState(() => _status = v.first),
@@ -96,7 +127,11 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
           Row(
             children: [
               Expanded(child: Text('Time: $timeLabel')),
-              TextButton.icon(onPressed: _pickTime, icon: const Icon(Icons.schedule), label: const Text('Change')),
+              TextButton.icon(
+                onPressed: _pickTime,
+                icon: const Icon(Icons.schedule),
+                label: const Text('Change'),
+              ),
             ],
           ),
           TextField(
@@ -110,7 +145,13 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
             width: double.infinity,
             child: FilledButton(
               onPressed: _saving ? null : _save,
-              child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save log'),
+              child: _saving
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Save log'),
             ),
           ),
         ],

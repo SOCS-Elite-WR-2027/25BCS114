@@ -35,7 +35,10 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      await AuthService.instance.login(email: _email.text, password: _password.text);
+      await AuthService.instance.login(
+        email: _email.text,
+        password: _password.text,
+      );
       if (!mounted) return;
       widget.onAuthSuccess?.call();
       Navigator.of(context).pop(true);
@@ -60,24 +63,38 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Welcome back', style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  'Welcome back',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
                 const SizedBox(height: 8),
                 Text('Log in to manage your pets and medication reminders.'),
                 const SizedBox(height: 24),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   ),
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
                   validator: (v) {
                     final value = (v ?? '').trim();
                     if (value.isEmpty) return 'Email is required.';
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) return 'Enter a valid email address.';
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(value)) {
+                      return 'Enter a valid email address.';
+                    }
                     return null;
                   },
                 ),
@@ -92,7 +109,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscure = !_obscure),
-                      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
                       tooltip: _obscure ? 'Show password' : 'Hide password',
                     ),
                   ),
@@ -105,7 +126,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 FilledButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
-                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Log in'),
                 ),
                 const SizedBox(height: 12),
@@ -114,9 +139,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? null
                       : () async {
                           final result = await Navigator.of(context).push<bool>(
-                            MaterialPageRoute(builder: (_) => RegisterScreen(onAuthSuccess: widget.onAuthSuccess)),
+                            MaterialPageRoute(
+                              builder: (_) => RegisterScreen(
+                                onAuthSuccess: widget.onAuthSuccess,
+                              ),
+                            ),
                           );
-                          if (result == true && context.mounted) Navigator.of(context).pop(true);
+                          if (result == true && context.mounted) {
+                            Navigator.of(context).pop(true);
+                          }
                         },
                   child: const Text('Need an account? Sign up'),
                 ),

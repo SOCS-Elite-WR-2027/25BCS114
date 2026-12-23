@@ -4,8 +4,8 @@ import 'db_service.dart';
 
 class PetService {
   PetService({AuthService? auth, DbService? db})
-      : _auth = auth ?? AuthService.instance,
-        _db = db ?? DbService.instance;
+    : _auth = auth ?? AuthService.instance,
+      _db = db ?? DbService.instance;
 
   final AuthService _auth;
   final DbService _db;
@@ -102,10 +102,16 @@ class PetService {
     final user = await _auth.getCurrentUser();
     if (user == null) return;
     final db = await _db.database;
-    await db.delete('pets', where: 'id = ? AND user_id = ?', whereArgs: [id, user.id]);
+    await db.delete(
+      'pets',
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, user.id],
+    );
   }
 
-  Future<List<Map<String, Object?>>> getActiveMedicationsForPet(int petId) async {
+  Future<List<Map<String, Object?>>> getActiveMedicationsForPet(
+    int petId,
+  ) async {
     final user = await _auth.getCurrentUser();
     if (user == null) return [];
     final db = await _db.database;
@@ -122,4 +128,3 @@ class PetService {
     }
   }
 }
-

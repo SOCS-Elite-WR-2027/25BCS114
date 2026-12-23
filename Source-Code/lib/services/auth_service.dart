@@ -51,7 +51,12 @@ class AuthService {
         'salt': salt,
         'created_at': DateTime.now().toIso8601String(),
       });
-      final user = AppUser(id: id, name: name.trim(), email: normalizedEmail, createdAt: DateTime.now().toIso8601String());
+      final user = AppUser(
+        id: id,
+        name: name.trim(),
+        email: normalizedEmail,
+        createdAt: DateTime.now().toIso8601String(),
+      );
       await _saveSession(user.id);
       return user;
     } on DatabaseException catch (e) {
@@ -62,7 +67,10 @@ class AuthService {
     }
   }
 
-  Future<AppUser> login({required String email, required String password}) async {
+  Future<AppUser> login({
+    required String email,
+    required String password,
+  }) async {
     final db = await _dbService.database;
     final normalizedEmail = email.trim().toLowerCase();
     final rows = await db.query(
@@ -85,10 +93,39 @@ class AuthService {
       id: row['id'] as int,
       name: row['name'] as String,
       email: row['email'] as String,
+      photoPath: row['photo_path'] as String?,
       createdAt: row['created_at'] as String,
     );
     await _saveSession(user.id);
     return user;
+  }
+
+  Future<AppUser> updateProfile({
+    required String name,
+    String? photoPath,
+  }) async {
+    final current = await getCurrentUser();
+    if (current == null) {
+      throw AuthException('Please sign in first.');
+    }
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw AuthException('Display name cannot be empty.');
+    }
+    final db = await _dbService.database;
+    await db.update(
+      'users',
+      {'name': trimmed, 'photo_path': photoPath},
+      where: 'id = ?',
+      whereArgs: [current.id],
+    );
+    return AppUser(
+      id: current.id,
+      name: trimmed,
+      email: current.email,
+      photoPath: photoPath,
+      createdAt: current.createdAt,
+    );
   }
 
   Future<void> logout() async {
@@ -106,7 +143,12 @@ class AuthService {
     final userId = prefs.getInt(_sessionKey);
     if (userId == null) return null;
     final db = await _dbService.database;
-    final rows = await db.query('users', where: 'id = ?', whereArgs: [userId], limit: 1);
+    final rows = await db.query(
+      'users',
+      where: 'id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
     if (rows.isEmpty) {
       await prefs.remove(_sessionKey);
       return null;
@@ -116,6 +158,7 @@ class AuthService {
       id: row['id'] as int,
       name: row['name'] as String,
       email: row['email'] as String,
+      photoPath: row['photo_path'] as String?,
       createdAt: row['created_at'] as String,
     );
   }

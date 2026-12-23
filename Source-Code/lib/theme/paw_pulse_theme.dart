@@ -13,8 +13,12 @@ abstract final class PawPulseTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final surface = isDark ? PawPulseColors.darkSurface : PawPulseColors.surface;
-    final outline = isDark ? PawPulseColors.darkOutline : PawPulseColors.outline;
+    final surface = isDark
+        ? PawPulseColors.darkSurface
+        : PawPulseColors.surface;
+    final outline = isDark
+        ? PawPulseColors.darkOutline
+        : PawPulseColors.outline;
     final onSurface = isDark ? PawPulseColors.white : PawPulseColors.ink;
     final muted = isDark ? const Color(0xFFB7D4D1) : PawPulseColors.mutedInk;
 
@@ -23,12 +27,20 @@ abstract final class PawPulseTheme {
       brightness: brightness,
       primary: isDark ? PawPulseColors.mint : PawPulseColors.teal,
       onPrimary: isDark ? PawPulseColors.tealDeep : PawPulseColors.white,
-      primaryContainer: isDark ? PawPulseColors.tealDark : PawPulseColors.tealSoft,
-      onPrimaryContainer: isDark ? PawPulseColors.white : PawPulseColors.tealDeep,
+      primaryContainer: isDark
+          ? PawPulseColors.tealDark
+          : PawPulseColors.tealSoft,
+      onPrimaryContainer: isDark
+          ? PawPulseColors.white
+          : PawPulseColors.tealDeep,
       secondary: isDark ? PawPulseColors.coral : PawPulseColors.tealDark,
       onSecondary: isDark ? PawPulseColors.tealDeep : PawPulseColors.white,
-      secondaryContainer: isDark ? const Color(0xFF3D3130) : PawPulseColors.coralSoft,
-      onSecondaryContainer: isDark ? PawPulseColors.coralSoft : const Color(0xFF7A3A24),
+      secondaryContainer: isDark
+          ? const Color(0xFF3D3130)
+          : PawPulseColors.coralSoft,
+      onSecondaryContainer: isDark
+          ? PawPulseColors.coralSoft
+          : const Color(0xFF7A3A24),
       tertiary: isDark ? PawPulseColors.mint : PawPulseColors.coral,
       surface: surface,
       onSurface: onSurface,
@@ -41,8 +53,9 @@ abstract final class PawPulseTheme {
     final base = ThemeData(useMaterial3: true, colorScheme: colorScheme);
 
     return base.copyWith(
-      scaffoldBackgroundColor:
-          isDark ? PawPulseColors.darkBackground : PawPulseColors.background,
+      scaffoldBackgroundColor: isDark
+          ? PawPulseColors.darkBackground
+          : PawPulseColors.background,
       iconTheme: IconThemeData(color: colorScheme.primary),
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
@@ -109,14 +122,10 @@ abstract final class PawPulseTheme {
         elevation: 2,
         focusElevation: 4,
         hoverElevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-        ),
+        style: IconButton.styleFrom(foregroundColor: colorScheme.primary),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
@@ -131,8 +140,9 @@ abstract final class PawPulseTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           return TextStyle(
             fontSize: 12,
-            fontWeight:
-                states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
             color: states.contains(WidgetState.selected)
                 ? colorScheme.onPrimaryContainer
                 : muted,
@@ -152,7 +162,9 @@ abstract final class PawPulseTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? PawPulseColors.darkSurface : PawPulseColors.tealMist,
+        fillColor: isDark
+            ? PawPulseColors.darkSurface
+            : PawPulseColors.tealMist,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: PawPulseSpacing.md,
           vertical: 14,

@@ -23,20 +23,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingPageData(
       icon: Icons.pets_rounded,
       title: 'Care for every pet',
-      message:
-          'PawPulse keeps your pets\' medication plans organized in one calm, easy place.',
+      message: 'PawPulse keeps your pets\' medication plans organized in one calm, easy place.',
     ),
     _OnboardingPageData(
       icon: Icons.alarm_rounded,
       title: 'Never miss a dose',
-      message:
-          'Schedule medicines and get clear reminders so treatments stay on track.',
+      message: 'Schedule medicines and get clear reminders so treatments stay on track.',
     ),
     _OnboardingPageData(
       icon: Icons.monitor_heart_outlined,
       title: 'Track health history',
-      message:
-          'Record given doses, missed doses, and side effects to share with your veterinarian.',
+      message: 'Record given doses, missed doses, and side effects to share with your veterinarian.',
     ),
   ];
 
@@ -94,7 +91,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               color: scheme.primaryContainer,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(page.icon, size: 72, color: scheme.primary),
+                            child: Icon(
+                              page.icon,
+                              size: 72,
+                              color: scheme.primary,
+                            ),
                           ),
                           const SizedBox(height: 32),
                           Text(
@@ -106,7 +107,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Text(
                             page.message,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                   height: 1.4,
                                 ),
@@ -136,7 +138,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(height: 24),
               PawPulsePrimaryButton(
                 label: _page == _pages.length - 1 ? 'Get Started' : 'Next',
-                icon: _page == _pages.length - 1 ? Icons.arrow_forward_rounded : null,
+                icon: _page == _pages.length - 1
+                    ? Icons.arrow_forward_rounded
+                    : null,
                 expanded: true,
                 onPressed: () {
                   if (_page == _pages.length - 1) {
@@ -177,7 +181,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingPageData {
-  const _OnboardingPageData({required this.icon, required this.title, required this.message});
+  const _OnboardingPageData({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
   final IconData icon;
   final String title;
   final String message;
