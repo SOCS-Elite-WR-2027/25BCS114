@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c6b7ba5] - 2026-12-23 10:43:57 IST
+
+- **Progression**: `9153f0e` --> `467153d` --> `c6b7ba5`
+- **Old Commit Hash**: `9153f0e` (changelog commit: `467153d`)
+- **New Commit Hash**: `c6b7ba5`
+- **Timestamp (IST)**: `2026-12-23 10:43:57 IST`
+- **Commit Message**: `Add medication reminder notifications`
+
+### Progression Summary
+Integrated local medication reminder notifications using flutter_local_notifications with timezone initialization and Android permission/receiver setup.
+Scheduled reminders from saved medication schedules (daily/weekly/custom times) and linked notification content to the selected pet and medication.
+Rescheduled notifications on medication edit and canceled them on medication delete to keep reminders aligned with real data.
+Added required Android manifest/Gradle desugaring config and verified flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this notification implementation work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [9153f0e] - 2026-12-23 10:33:05 IST
 
 - **Progression**: `f653e7d` --> `560719d` --> `9153f0e`
