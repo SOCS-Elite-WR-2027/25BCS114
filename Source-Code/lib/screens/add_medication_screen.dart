@@ -34,14 +34,22 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
   String? _category;
   String? _unit;
   String? _method;
-  String? _frequency;
   DateTime? _startDate;
   DateTime? _endDate;
+  String _frequencyType = 'once_daily';
+  List<TimeOfDay> _times = [const TimeOfDay(hour: 8, minute: 0)];
+  final Set<String> _days = {};
 
   static const _categories = ['Antibiotic', 'Pain relief', 'Supplement', 'Anti-inflammatory', 'Allergy', 'Heartworm/Flea/Tick', 'Eye/Ear', 'Skin', 'Other'];
   static const _units = ['mg', 'ml', 'tablet', 'capsule', 'drop', 'spray', 'unit'];
   static const _methods = ['Oral', 'Topical', 'Injection', 'Eye drops', 'Ear drops', 'Inhaled', 'Other'];
-  static const _frequencies = ['Once daily', 'Twice daily', 'Every 8 hours', 'Every 12 hours', 'Weekly', 'As needed', 'Custom'];
+  static const _freqTypes = {
+    'once_daily': 'Once daily',
+    'multiple_daily': 'Multiple times daily',
+    'weekly': 'Weekly',
+    'custom': 'Custom schedule',
+  };
+  static const _weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   bool get _isEditing => widget.medication != null;
 
@@ -60,7 +68,11 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       _category = m.category;
       _unit = m.dosageUnit;
       _method = m.administrationMethod;
-      _frequency = m.frequency;
+      _frequencyType = m.frequencyType;
+      _times = m.scheduleTimes.isEmpty ? [const TimeOfDay(hour: 8, minute: 0)] : m.scheduleTimes.map(_parseTime).toList();
+      _days
+        ..clear()
+        ..addAll(m.scheduleDays);
       _startDate = DateTime.tryParse(m.startDate);
       _endDate = m.endDate == null ? null : DateTime.tryParse(m.endDate!);
     }
@@ -89,6 +101,35 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
   }
 
   String _fmt(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String _fmtTime(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  TimeOfDay _parseTime(String value) {
+    final parts = value.split(':');
+    if (parts.length != 2) return const TimeOfDay(hour: 8, minute: 0);
+    return TimeOfDay(hour: int.tryParse(parts[0]) ?? 8, minute: int.tryParse(parts[1]) ?? 0);
+  }
+
+  String _frequencyLabel() => _freqTypes[_frequencyType] ?? 'Schedule';
+
+  Future<void> _pickTime({int? index}) async {
+    final initial = index == null ? const TimeOfDay(hour: 8, minute: 0) : _times[index];
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null) return;
+    setState(() {
+      if (index == null) {
+        _times.add(picked);
+      } else {
+        _times[index] = picked;
+      }
+      _times.sort((a, b) => (_fmtTime(a)).compareTo(_fmtTime(b)));
+    });
+  }
+
+  void _removeTime(int index) {
+    if (_times.length <= 1) return;
+    setState(() => _times.removeAt(index));
+  }
 
   Future<void> _pickDate({required bool start}) async {
     final now = DateTime.now();
@@ -121,6 +162,18 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('End date cannot be before start date.')));
       return;
     }
+    if (_times.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add at least one reminder time.')));
+      return;
+    }
+    if ((_frequencyType == 'weekly' || _frequencyType == 'custom') && _days.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one day for this schedule.')));
+      return;
+    }
+    if (_frequencyType == 'once_daily' && _times.length != 1) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Once daily schedule must have exactly one time.')));
+      return;
+    }
     final total = double.parse(_totalQty.text.trim());
     final remaining = double.parse(_remainingQty.text.trim());
     if (remaining > total) {
@@ -129,6 +182,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     }
     setState(() => _saving = true);
     try {
+      final timeStrings = _times.map(_fmtTime).toList();
       final med = Medication(
         id: widget.medication?.id,
         userId: widget.medication?.userId ?? 0,
@@ -140,7 +194,10 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         administrationMethod: _method!,
         startDate: _fmt(_startDate!),
         endDate: _endDate == null ? null : _fmt(_endDate!),
-        frequency: _frequency!,
+        frequency: _frequencyLabel(),
+        frequencyType: _frequencyType,
+        scheduleTimes: timeStrings,
+        scheduleDays: (_frequencyType == 'weekly' || _frequencyType == 'custom') ? _days.toList() : const [],
         instructions: _instructions.text.trim(),
         veterinarianName: _vetName.text.trim(),
         totalQuantity: total,
@@ -258,12 +315,79 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      initialValue: _frequency,
+                      initialValue: _frequencyType,
                       decoration: const InputDecoration(labelText: 'Frequency *', prefixIcon: Icon(Icons.schedule_outlined)),
-                      items: _frequencies.map((f) => DropdownMenuItem(value: f, child: Text(f))).toList(),
-                      onChanged: (v) => setState(() => _frequency = v),
-                      validator: (v) => v == null ? 'Please select frequency.' : null,
+                      items: _freqTypes.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() {
+                          _frequencyType = v;
+                          if (v == 'once_daily' && _times.length > 1) {
+                            _times = [_times.first];
+                          }
+                          if (v == 'once_daily' || v == 'multiple_daily') {
+                            _days.clear();
+                          }
+                        });
+                      },
                     ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Reminder times *', style: Theme.of(context).textTheme.titleSmall),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < _times.length; i++)
+                          InputChip(
+                            label: Text(_fmtTime(_times[i])),
+                            onPressed: () => _pickTime(index: i),
+                            onDeleted: _times.length > 1 ? () => _removeTime(i) : null,
+                          ),
+                        ActionChip(
+                          avatar: const Icon(Icons.add_alarm_rounded, size: 18),
+                          label: const Text('Add time'),
+                          onPressed: () {
+                            if (_frequencyType == 'once_daily') {
+                              _pickTime(index: 0);
+                            } else {
+                              _pickTime();
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    if (_frequencyType == 'weekly' || _frequencyType == 'custom') ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('Days *', style: Theme.of(context).textTheme.titleSmall),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _weekDays.map((day) {
+                          final selected = _days.contains(day);
+                          return FilterChip(
+                            label: Text(day),
+                            selected: selected,
+                            onSelected: (value) {
+                              setState(() {
+                                if (value) {
+                                  _days.add(day);
+                                } else {
+                                  _days.remove(day);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _instructions,

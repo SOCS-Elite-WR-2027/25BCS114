@@ -110,7 +110,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     child: Icon(Icons.medication_rounded, color: Theme.of(context).colorScheme.primary),
                   ),
                   title: Text(med.name),
-                  subtitle: Text('$petName • ${med.dosageLabel} • ${med.frequency}'),
+                  subtitle: Text('$petName ? ${med.dosageLabel} ? ${med.scheduleSummary}'),
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) {
                       if (v == 'edit') _openAdd(med);

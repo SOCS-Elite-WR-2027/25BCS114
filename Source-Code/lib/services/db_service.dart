@@ -19,7 +19,7 @@ class DbService {
     final path = p.join(dir, 'pawpulse.db');
     return openDatabase(
       path,
-      version: 3,
+      version: 4,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -37,6 +37,9 @@ class DbService {
         }
         if (oldVersion < 3) {
           await _createMedications(db);
+        }
+        if (oldVersion < 4) {
+          await _upgradeMedicationsV4(db);
         }
       },
     );
@@ -92,6 +95,9 @@ class DbService {
         start_date TEXT NOT NULL,
         end_date TEXT,
         frequency TEXT NOT NULL,
+        frequency_type TEXT NOT NULL DEFAULT 'once_daily',
+        schedule_times TEXT NOT NULL DEFAULT '',
+        schedule_days TEXT NOT NULL DEFAULT '',
         instructions TEXT NOT NULL DEFAULT '',
         veterinarian_name TEXT NOT NULL DEFAULT '',
         total_quantity REAL,
@@ -104,6 +110,20 @@ class DbService {
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_medications_user_id ON medications(user_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_medications_pet_id ON medications(pet_id)');
+  }
+
+  Future<void> _upgradeMedicationsV4(Database db) async {
+    final columns = await db.rawQuery("PRAGMA table_info(medications)");
+    final names = columns.map((c) => c['name'] as String).toSet();
+    if (!names.contains('frequency_type')) {
+      await db.execute("ALTER TABLE medications ADD COLUMN frequency_type TEXT NOT NULL DEFAULT 'once_daily'");
+    }
+    if (!names.contains('schedule_times')) {
+      await db.execute("ALTER TABLE medications ADD COLUMN schedule_times TEXT NOT NULL DEFAULT ''");
+    }
+    if (!names.contains('schedule_days')) {
+      await db.execute("ALTER TABLE medications ADD COLUMN schedule_days TEXT NOT NULL DEFAULT ''");
+    }
   }
 }
 

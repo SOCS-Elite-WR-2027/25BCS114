@@ -11,6 +11,9 @@ class Medication {
     required this.startDate,
     this.endDate,
     required this.frequency,
+    this.frequencyType = 'daily',
+    this.scheduleTimes = const [],
+    this.scheduleDays = const [],
     this.instructions = '',
     this.veterinarianName = '',
     this.totalQuantity,
@@ -29,7 +32,10 @@ class Medication {
   final String administrationMethod;
   final String startDate; // yyyy-mm-dd
   final String? endDate; // yyyy-mm-dd
-  final String frequency;
+  final String frequency; // display label
+  final String frequencyType; // once_daily, multiple_daily, weekly, custom
+  final List<String> scheduleTimes; // HH:mm
+  final List<String> scheduleDays; // Mon..Sun for weekly/custom
   final String instructions;
   final String veterinarianName;
   final double? totalQuantity;
@@ -49,6 +55,9 @@ class Medication {
         'start_date': startDate,
         'end_date': endDate,
         'frequency': frequency,
+        'frequency_type': frequencyType,
+        'schedule_times': scheduleTimes.join(','),
+        'schedule_days': scheduleDays.join(','),
         'instructions': instructions,
         'veterinarian_name': veterinarianName,
         'total_quantity': totalQuantity,
@@ -69,6 +78,9 @@ class Medication {
         startDate: (map['start_date'] as String?) ?? '',
         endDate: map['end_date'] as String?,
         frequency: (map['frequency'] as String?) ?? '',
+        frequencyType: (map['frequency_type'] as String?) ?? 'daily',
+        scheduleTimes: _splitCsv(map['schedule_times'] as String?),
+        scheduleDays: _splitCsv(map['schedule_days'] as String?),
         instructions: (map['instructions'] as String?) ?? '',
         veterinarianName: (map['veterinarian_name'] as String?) ?? '',
         totalQuantity: (map['total_quantity'] as num?)?.toDouble(),
@@ -77,8 +89,31 @@ class Medication {
         createdAt: (map['created_at'] as String?) ?? '',
       );
 
+  static List<String> _splitCsv(String? value) {
+    if (value == null || value.trim().isEmpty) return const [];
+    return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  }
+
   String get dosageLabel {
     final d = dosage == dosage.roundToDouble() ? dosage.toStringAsFixed(0) : dosage.toString();
     return '$d $dosageUnit'.trim();
+  }
+
+  String get scheduleSummary {
+    final times = scheduleTimes.isEmpty ? 'No times set' : scheduleTimes.join(', ');
+    switch (frequencyType) {
+      case 'once_daily':
+        return 'Once daily at $times';
+      case 'multiple_daily':
+        return 'Daily at $times';
+      case 'weekly':
+        final days = scheduleDays.isEmpty ? 'Selected days' : scheduleDays.join(', ');
+        return 'Weekly ($days) at $times';
+      case 'custom':
+        final days = scheduleDays.isEmpty ? 'Custom days' : scheduleDays.join(', ');
+        return 'Custom ($days) at $times';
+      default:
+        return frequency.isEmpty ? times : '$frequency • $times';
+    }
   }
 }
