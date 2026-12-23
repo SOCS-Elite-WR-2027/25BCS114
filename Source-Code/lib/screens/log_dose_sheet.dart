@@ -4,9 +4,18 @@ import '../models/medication.dart';
 import '../services/dose_log_service.dart';
 
 class LogDoseSheet extends StatefulWidget {
-  const LogDoseSheet({super.key, required this.medication});
+  const LogDoseSheet({
+    super.key,
+    required this.medication,
+    this.initialStatus = 'given',
+    this.initialWhen,
+    this.scheduledTime,
+  });
 
   final Medication medication;
+  final String initialStatus;
+  final DateTime? initialWhen;
+  final String? scheduledTime; // HH:mm
 
   @override
   State<LogDoseSheet> createState() => _LogDoseSheetState();
@@ -15,9 +24,16 @@ class LogDoseSheet extends StatefulWidget {
 class _LogDoseSheetState extends State<LogDoseSheet> {
   final _notes = TextEditingController();
   final _service = DoseLogService();
-  String _status = 'given';
-  DateTime _when = DateTime.now();
+  late String _status;
+  late DateTime _when;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _status = widget.initialStatus;
+    _when = widget.initialWhen ?? DateTime.now();
+  }
 
   @override
   void dispose() {
@@ -41,6 +57,7 @@ class _LogDoseSheetState extends State<LogDoseSheet> {
         status: _status,
         when: _when,
         notes: _notes.text,
+        scheduledTime: widget.scheduledTime,
       );
       if (!mounted) return;
       Navigator.pop(context, true);

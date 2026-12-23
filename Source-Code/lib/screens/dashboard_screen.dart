@@ -1,8 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import '../services/dashboard_service.dart';
+import '../services/dose_log_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import '../widgets/paw_pulse_logo.dart';
+import 'log_dose_sheet.dart';
 
 /// Dashboard overview for PawPulse.
 class DashboardScreen extends StatefulWidget {
@@ -16,17 +18,28 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final _service = DashboardService();
-  late Future<DashboardStats> _future;
+  final _doseService = DoseLogService();
+  late Future<_DashboardData> _future;
 
   @override
   void initState() {
     super.initState();
-    _future = _service.load();
+    _future = _load();
+  }
+
+  Future<_DashboardData> _load() async {
+    final stats = await _service.load();
+    final petId = stats.selectedPet?.id;
+    await _doseService.markOverdueAsMissed(DateTime.now(), petId: petId);
+    final refreshed = await _service.load();
+    final today = await _doseService.getScheduledDosesForDate(DateTime.now(), petId: refreshed.selectedPet?.id);
+    final missed = await _doseService.getMissedDoses(petId: refreshed.selectedPet?.id);
+    return _DashboardData(stats: refreshed, todayDoses: today, missedDoses: missed);
   }
 
   Future<void> _refresh() async {
     setState(() {
-      _future = _service.load();
+      _future = _load();
     });
     await _future;
   }
@@ -34,6 +47,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _selectPet(int? petId) async {
     await _service.setSelectedPet(petId);
     await _refresh();
+  }
+
+  Future<void> _logDose(ScheduledDose dose, {String? initialStatus}) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => LogDoseSheet(
+        medication: dose.medication,
+        initialStatus: initialStatus ?? (dose.status == 'missed' ? 'missed' : 'given'),
+        initialWhen: dose.scheduledDateTime,
+        scheduledTime: dose.scheduledTime,
+      ),
+    );
+    if (saved == true) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dose record updated.')));
+      await _refresh();
+    }
   }
 
   @override
@@ -50,7 +81,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<DashboardStats>(
+      body: FutureBuilder<_DashboardData>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -70,12 +101,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           }
 
-          final stats = snapshot.data!;
+          final data = snapshot.data!;
+          final stats = data.stats;
           final name = stats.user?.name.trim();
           final greeting = (name == null || name.isEmpty) ? 'Welcome to PawPulse' : 'Welcome back, $name';
           final hasPets = stats.petCount > 0;
           final hasMeds = stats.activeMedicationCount > 0;
           final selectedPet = stats.selectedPet;
+          final todayDoses = data.todayDoses;
+          final missedDoses = data.missedDoses;
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -142,18 +176,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: Icons.today_rounded,
                   title: "Today's medication schedule",
                   subtitle: hasMeds ? 'Scheduled doses for today' : 'No medications scheduled yet',
-                  child: hasMeds
-                      ? Text(
-                          stats.dueTodayCount == 0
-                              ? 'No doses are due today. You can review upcoming schedules in Medications.'
-                              : 'You have ${stats.dueTodayCount} dose(s) scheduled today. ${stats.completedTodayCount} completed, ${stats.missedTodayCount} missed.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        )
-                      : Text(
-                          'When you add medications, upcoming doses will appear here with quick actions.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
+                  child: !hasMeds
+                      ? Text('When you add medications, upcoming doses will appear here with quick actions.', style: Theme.of(context).textTheme.bodyMedium)
+                      : todayDoses.isEmpty
+                          ? Text('No doses are scheduled for today.', style: Theme.of(context).textTheme.bodyMedium)
+                          : Column(
+                              children: todayDoses.map((dose) {
+                                final status = dose.status;
+                                final color = status == 'given'
+                                    ? Colors.green
+                                    : status == 'missed'
+                                        ? scheme.error
+                                        : status == 'skipped'
+                                            ? Colors.orange
+                                            : scheme.primary;
+                                return ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(
+                                    status == 'given'
+                                        ? Icons.check_circle
+                                        : status == 'missed'
+                                            ? Icons.error
+                                            : status == 'skipped'
+                                                ? Icons.remove_circle_outline
+                                                : Icons.schedule_rounded,
+                                    color: color,
+                                  ),
+                                  title: Text('${dose.petName} • ${dose.medication.name}'),
+                                  subtitle: Text('${dose.scheduledTime} • ${status[0].toUpperCase()}${status.substring(1)}'),
+                                  trailing: status == 'due' || status == 'missed'
+                                      ? TextButton(onPressed: () => _logDose(dose), child: const Text('Log'))
+                                      : null,
+                                );
+                              }).toList(),
+                            ),
                 ),
+                if (missedDoses.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  PawPulseCard(
+                    icon: Icons.warning_amber_rounded,
+                    title: 'Missed doses',
+                    subtitle: 'Review and take action',
+                    child: Column(
+                      children: missedDoses.take(5).map((dose) {
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.error_outline_rounded, color: scheme.error),
+                          title: Text('${dose.petName} • ${dose.medication.name}'),
+                          subtitle: Text('${dose.scheduledDate} ${dose.scheduledTime} • Missed'),
+                          trailing: Wrap(
+                            spacing: 4,
+                            children: [
+                              TextButton(onPressed: () => _logDose(dose, initialStatus: 'given'), child: const Text('Taken')),
+                              TextButton(onPressed: () => _logDose(dose, initialStatus: 'skipped'), child: const Text('Skip')),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 PawPulseCard(
                   icon: Icons.notifications_active_outlined,
@@ -164,7 +246,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Text(
                         hasMeds
-                            ? 'Medication reminders will appear here as schedules are configured.'
+                            ? 'Medication reminders are scheduled from each medication\'s saved times.'
                             : 'Reminders will be available after you add a medication schedule.',
                       ),
                       const SizedBox(height: 12),
@@ -237,3 +319,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
+class _DashboardData {
+  const _DashboardData({required this.stats, required this.todayDoses, required this.missedDoses});
+  final DashboardStats stats;
+  final List<ScheduledDose> todayDoses;
+  final List<ScheduledDose> missedDoses;
+}

@@ -2,6 +2,30 @@
 import 'auth_service.dart';
 import 'db_service.dart';
 
+class ScheduledDose {
+  const ScheduledDose({
+    required this.medication,
+    required this.petName,
+    required this.scheduledDate,
+    required this.scheduledTime,
+    required this.status,
+  });
+
+  final Medication medication;
+  final String petName;
+  final String scheduledDate; // yyyy-mm-dd
+  final String scheduledTime; // HH:mm
+  final String status; // due, given, skipped, missed
+
+  DateTime get scheduledDateTime {
+    final d = DateTime.parse(scheduledDate);
+    final parts = scheduledTime.split(':');
+    final h = parts.isNotEmpty ? int.tryParse(parts[0]) ?? 0 : 0;
+    final m = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return DateTime(d.year, d.month, d.day, h, m);
+  }
+}
+
 class DoseLogService {
   DoseLogService({AuthService? auth, DbService? db})
       : _auth = auth ?? AuthService.instance,
@@ -23,7 +47,15 @@ class DoseLogService {
     final db = await _db.database;
     final date = _dateOnly(when);
     final time = scheduledTime ?? _timeOfDay(when);
-    await db.insert('dose_records', {
+
+    final existing = await db.query(
+      'dose_records',
+      columns: ['id'],
+      where: 'user_id = ? AND medication_id = ? AND scheduled_date = ? AND scheduled_time = ?',
+      whereArgs: [user.id, medication.id, date, time],
+      limit: 1,
+    );
+    final data = {
       'user_id': user.id,
       'pet_id': medication.petId,
       'medication_id': medication.id,
@@ -32,7 +64,12 @@ class DoseLogService {
       'status': status,
       'logged_at': when.toIso8601String(),
       'notes': notes.trim(),
-    });
+    };
+    if (existing.isEmpty) {
+      await db.insert('dose_records', data);
+    } else {
+      await db.update('dose_records', data, where: 'id = ?', whereArgs: [existing.first['id']]);
+    }
 
     if (status == 'given' && medication.remainingQuantity != null) {
       final next = (medication.remainingQuantity! - 1);
@@ -43,6 +80,136 @@ class DoseLogService {
         whereArgs: [medication.id, user.id],
       );
     }
+  }
+
+  Future<List<ScheduledDose>> getScheduledDosesForDate(DateTime date, {int? petId}) async {
+    final user = await _auth.getCurrentUser();
+    if (user == null) return [];
+    final db = await _db.database;
+
+    final where = StringBuffer('m.user_id = ? AND (m.status IS NULL OR m.status = ?)');
+    final args = <Object?>[user.id, 'active'];
+    if (petId != null) {
+      where.write(' AND m.pet_id = ?');
+      args.add(petId);
+    }
+    final rows = await db.rawQuery('''
+      SELECT m.*, p.name AS pet_name
+      FROM medications m
+      LEFT JOIN pets p ON p.id = m.pet_id
+      WHERE 
+      ORDER BY p.name COLLATE NOCASE ASC, m.name COLLATE NOCASE ASC
+    ''', args);
+
+    final dayKey = _dateOnly(date);
+    final records = await db.query(
+      'dose_records',
+      where: petId == null ? 'user_id = ? AND scheduled_date = ?' : 'user_id = ? AND scheduled_date = ? AND pet_id = ?',
+      whereArgs: petId == null ? [user.id, dayKey] : [user.id, dayKey, petId],
+    );
+    final statusByKey = <String, String>{};
+    for (final r in records) {
+      final key = '-';
+      statusByKey[key] = (r['status'] as String?) ?? 'due';
+    }
+
+    final result = <ScheduledDose>[];
+    for (final row in rows) {
+      final med = Medication.fromMap(row);
+      if (!_isScheduledOnDate(med, date)) continue;
+      for (final time in med.scheduleTimes) {
+        final key = '-';
+        result.add(ScheduledDose(
+          medication: med,
+          petName: (row['pet_name'] as String?) ?? 'Pet',
+          scheduledDate: dayKey,
+          scheduledTime: time,
+          status: statusByKey[key] ?? 'due',
+        ));
+      }
+    }
+    result.sort((a, b) {
+      final c = a.scheduledTime.compareTo(b.scheduledTime);
+      if (c != 0) return c;
+      return a.petName.toLowerCase().compareTo(b.petName.toLowerCase());
+    });
+    return result;
+  }
+
+  Future<int> markOverdueAsMissed(DateTime now, {int? petId}) async {
+    final doses = await getScheduledDosesForDate(now, petId: petId);
+    var count = 0;
+    for (final dose in doses) {
+      if (dose.status != 'due') continue;
+      if (dose.scheduledDateTime.isAfter(now)) continue;
+      await logDose(
+        medication: dose.medication,
+        status: 'missed',
+        when: dose.scheduledDateTime,
+        scheduledTime: dose.scheduledTime,
+        notes: 'Automatically marked as missed.',
+      );
+      count++;
+    }
+    return count;
+  }
+
+  Future<List<ScheduledDose>> getMissedDoses({int? petId, int days = 7}) async {
+    final now = DateTime.now();
+    final result = <ScheduledDose>[];
+    for (var i = 0; i < days; i++) {
+      final date = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+      final doses = await getScheduledDosesForDate(date, petId: petId);
+      for (final dose in doses) {
+        final isPast = dose.scheduledDateTime.isBefore(now);
+        if (dose.status == 'missed' || (dose.status == 'due' && isPast)) {
+          result.add(dose.status == 'due' ? ScheduledDose(
+            medication: dose.medication,
+            petName: dose.petName,
+            scheduledDate: dose.scheduledDate,
+            scheduledTime: dose.scheduledTime,
+            status: 'missed',
+          ) : dose);
+        }
+      }
+    }
+    return result;
+  }
+
+  bool _isScheduledOnDate(Medication med, DateTime date) {
+    final start = DateTime.tryParse(med.startDate);
+    if (start == null) return false;
+    final day = DateTime(date.year, date.month, date.day);
+    final startDay = DateTime(start.year, start.month, start.day);
+    if (day.isBefore(startDay)) return false;
+    final end = med.endDate == null ? null : DateTime.tryParse(med.endDate!);
+    if (end != null) {
+      final endDay = DateTime(end.year, end.month, end.day);
+      if (day.isAfter(endDay)) return false;
+    }
+    switch (med.frequencyType) {
+      case 'weekly':
+      case 'custom':
+        final weekday = _weekdayShort(day.weekday);
+        return med.scheduleDays.contains(weekday);
+      case 'once_daily':
+      case 'multiple_daily':
+      default:
+        return true;
+    }
+  }
+
+  String _weekdayShort(int weekday) {
+    const map = {
+      DateTime.monday: 'Mon',
+      DateTime.tuesday: 'Tue',
+      DateTime.wednesday: 'Wed',
+      DateTime.thursday: 'Thu',
+      DateTime.friday: 'Fri',
+      DateTime.saturday: 'Sat',
+      DateTime.sunday: 'Sun',
+    };
+    return map[weekday] ?? 'Mon';
   }
 
   Future<List<Map<String, Object?>>> getRecentLogs({int? petId, int limit = 20}) async {
@@ -60,14 +227,14 @@ class DoseLogService {
       FROM dose_records dr
       LEFT JOIN medications m ON m.id = dr.medication_id
       LEFT JOIN pets p ON p.id = dr.pet_id
-      WHERE ${where.toString()}
+      WHERE 
       ORDER BY dr.logged_at DESC
       LIMIT ?
     ''', [...args, limit]);
   }
 
   static String _dateOnly(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      '--';
   static String _timeOfDay(DateTime d) =>
-      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+      ':';
 }
