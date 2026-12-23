@@ -4,6 +4,44 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7248145] - 2026-12-24 04:14:08 IST
+
+- **Progression**: `653f035` --> `7248145`
+- **New Commit Hash**: `7248145`
+- **Timestamp (IST)**: 2026-12-24 04:14:08 IST
+- **Commit Message**: `Medication list and details`
+
+### Progression Summary
+Added a dedicated medication detail screen showing complete medication information, dosage schedule, dose history, and side effects.
+Wired detail navigation from the medication list with editable and deletable medication actions.
+Verified the stage with flutter analyze (no issues) and flutter test (10/10 passed).
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this medication detail work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+## [653f035] - 2026-12-24 04:14:00 IST
+
+- **Progression**: `653f035`
+- **New Commit Hash**: `653f035`
+- **Timestamp (IST)**: 2026-12-24 04:14:00 IST
+- **Commit Message**: `Side-effect monitoring`
+
+### Progression Summary
+Backfilled changelog entry for the Stage 18 side-effect monitoring commit (`653f035`) which was missing from the changelog.
+Added side-effect recording with pet, medication, symptoms, date/time, severity, notes, and full edit/delete support.
+Included the required veterinary disclaimer and displayed side-effect history in relevant pet and medication views.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this side-effect monitoring work.
+No new keylogger session log was produced for this change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [d3a9a4c] - 2026-12-23 12:05:08 IST
 
 - **Progression**: `9f3c291` --> `34bf246` --> `d3a9a4c`
