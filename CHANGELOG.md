@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d3a9a4c] - 2026-12-23 12:05:08 IST
+
+- **Progression**: `9f3c291` --> `34bf246` --> `d3a9a4c`
+- **Old Commit Hash**: `9f3c291` (changelog commit: `34bf246`)
+- **New Commit Hash**: `d3a9a4c`
+- **Timestamp (IST)**: `2026-12-23 12:05:08 IST`
+- **Commit Message**: `Reminder settings`
+
+### Progression Summary
+Added a Reminder Settings screen to enable/disable medication reminders and configure reminder timing preferences.
+Persisted reminder settings locally and applied them to notification scheduling, including lead-time offset handling.
+Integrated permission request/status checks and rescheduled/canceled active medication reminders when settings change.
+Kept changes scoped to Stage 17 and verified with flutter analyze and flutter test passing.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this Stage 17 reminder settings work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [9f3c291] - 2026-12-23 11:24:10 IST
 
 - **Progression**: `6fcb149` --> `167aef1` --> `9f3c291`
