@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8d1525d] - 2026-12-23 10:51:09 IST
+
+- **Progression**: `c6b7ba5` --> `f4d3058` --> `8d1525d`
+- **Old Commit Hash**: `c6b7ba5` (changelog commit: `f4d3058`)
+- **New Commit Hash**: `8d1525d`
+- **Timestamp (IST)**: `2026-12-23 10:51:09 IST`
+- **Commit Message**: `Add medication inventory tracking`
+
+### Progression Summary
+Added real medication inventory tracking with persisted total/remaining quantities and a configurable low-stock threshold.
+Extended the local database/schema and medication model/service to store and validate inventory updates safely per user.
+Updated medication add/edit and list screens to show remaining stock, highlight low-stock warnings, and support quick stock updates.
+Verified the inventory flow with flutter analyze and flutter test passing.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this inventory tracking work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [c6b7ba5] - 2026-12-23 10:43:57 IST
 
 - **Progression**: `9153f0e` --> `467153d` --> `c6b7ba5`
