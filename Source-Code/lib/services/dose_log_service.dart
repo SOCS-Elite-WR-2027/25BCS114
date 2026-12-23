@@ -1,4 +1,4 @@
-﻿import '../models/medication.dart';
+import '../models/medication.dart';
 import 'auth_service.dart';
 import 'db_service.dart';
 
@@ -28,8 +28,8 @@ class ScheduledDose {
 
 class DoseLogService {
   DoseLogService({AuthService? auth, DbService? db})
-      : _auth = auth ?? AuthService.instance,
-        _db = db ?? DbService.instance;
+    : _auth = auth ?? AuthService.instance,
+      _db = db ?? DbService.instance;
 
   final AuthService _auth;
   final DbService _db;
@@ -50,11 +50,15 @@ class DoseLogService {
 
     final existing = await db.query(
       'dose_records',
-      columns: ['id'],
+      columns: ['id', 'status'],
       where: 'user_id = ? AND medication_id = ? AND scheduled_date = ? AND scheduled_time = ?',
       whereArgs: [user.id, medication.id, date, time],
       limit: 1,
     );
+    final previousStatus = existing.isEmpty
+        ? null
+        : existing.first['status'] as String?;
+
     final data = {
       'user_id': user.id,
       'pet_id': medication.petId,
@@ -68,26 +72,59 @@ class DoseLogService {
     if (existing.isEmpty) {
       await db.insert('dose_records', data);
     } else {
-      await db.update('dose_records', data, where: 'id = ?', whereArgs: [existing.first['id']]);
+      await db.update(
+        'dose_records',
+        data,
+        where: 'id = ?',
+        whereArgs: [existing.first['id']],
+      );
     }
 
-    if (status == 'given' && medication.remainingQuantity != null) {
-      final next = (medication.remainingQuantity! - 1);
-      await db.update(
+    // Accurately adjust remaining stock only on status transition to/from 'given'.
+    if (medication.remainingQuantity != null) {
+      final medRows = await db.query(
         'medications',
-        {'remaining_quantity': next < 0 ? 0 : next},
+        columns: ['remaining_quantity', 'total_quantity'],
         where: 'id = ? AND user_id = ?',
         whereArgs: [medication.id, user.id],
+        limit: 1,
       );
+      if (medRows.isNotEmpty) {
+        final current = (medRows.first['remaining_quantity'] as num?)
+            ?.toDouble();
+        final total = (medRows.first['total_quantity'] as num?)?.toDouble();
+        if (current != null) {
+          double? next;
+          if (status == 'given' && previousStatus != 'given') {
+            next = (current - 1) < 0 ? 0 : (current - 1);
+          } else if (status != 'given' && previousStatus == 'given') {
+            final restored = current + 1;
+            next = (total != null && restored > total) ? total : restored;
+          }
+          if (next != null) {
+            await db.update(
+              'medications',
+              {'remaining_quantity': next},
+              where: 'id = ? AND user_id = ?',
+              whereArgs: [medication.id, user.id],
+            );
+          }
+        }
+      }
     }
   }
 
-  Future<List<ScheduledDose>> getScheduledDosesForDate(DateTime date, {int? petId}) async {
+  Future<List<ScheduledDose>> getScheduledDosesForDate(
+    DateTime date, {
+    int? petId,
+  }) async {
     final user = await _auth.getCurrentUser();
     if (user == null) return [];
     final db = await _db.database;
 
-    final where = StringBuffer('m.user_id = ? AND (m.status IS NULL OR m.status = ?)');
+    final where = StringBuffer(
+      'm.user_id = ? AND (m.status IS NULL OR m.status = ?)',
+    );
     final args = <Object?>[user.id, 'active'];
     if (petId != null) {
       where.write(' AND m.pet_id = ?');
@@ -97,19 +134,21 @@ class DoseLogService {
       SELECT m.*, p.name AS pet_name
       FROM medications m
       LEFT JOIN pets p ON p.id = m.pet_id
-      WHERE 
+      WHERE ${where.toString()}
       ORDER BY p.name COLLATE NOCASE ASC, m.name COLLATE NOCASE ASC
     ''', args);
 
     final dayKey = _dateOnly(date);
     final records = await db.query(
       'dose_records',
-      where: petId == null ? 'user_id = ? AND scheduled_date = ?' : 'user_id = ? AND scheduled_date = ? AND pet_id = ?',
+      where: petId == null
+          ? 'user_id = ? AND scheduled_date = ?'
+          : 'user_id = ? AND scheduled_date = ? AND pet_id = ?',
       whereArgs: petId == null ? [user.id, dayKey] : [user.id, dayKey, petId],
     );
     final statusByKey = <String, String>{};
     for (final r in records) {
-      final key = '-';
+      final key = '${r['medication_id']}-${r['scheduled_time']}';
       statusByKey[key] = (r['status'] as String?) ?? 'due';
     }
 
@@ -118,14 +157,16 @@ class DoseLogService {
       final med = Medication.fromMap(row);
       if (!_isScheduledOnDate(med, date)) continue;
       for (final time in med.scheduleTimes) {
-        final key = '-';
-        result.add(ScheduledDose(
-          medication: med,
-          petName: (row['pet_name'] as String?) ?? 'Pet',
-          scheduledDate: dayKey,
-          scheduledTime: time,
-          status: statusByKey[key] ?? 'due',
-        ));
+        final key = '${med.id}-$time';
+        result.add(
+          ScheduledDose(
+            medication: med,
+            petName: (row['pet_name'] as String?) ?? 'Pet',
+            scheduledDate: dayKey,
+            scheduledTime: time,
+            status: statusByKey[key] ?? 'due',
+          ),
+        );
       }
     }
     result.sort((a, b) {
@@ -136,8 +177,13 @@ class DoseLogService {
     return result;
   }
 
-  Future<int> markOverdueAsMissed(DateTime now, {int? petId}) async {
-    final doses = await getScheduledDosesForDate(now, petId: petId);
+  Future<int> markOverdueAsMissed(
+    DateTime now, {
+    DateTime? date,
+    int? petId,
+  }) async {
+    final targetDate = date ?? now;
+    final doses = await getScheduledDosesForDate(targetDate, petId: petId);
     var count = 0;
     for (final dose in doses) {
       if (dose.status != 'due') continue;
@@ -158,18 +204,26 @@ class DoseLogService {
     final now = DateTime.now();
     final result = <ScheduledDose>[];
     for (var i = 0; i < days; i++) {
-      final date = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+      final date = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(Duration(days: i));
       final doses = await getScheduledDosesForDate(date, petId: petId);
       for (final dose in doses) {
         final isPast = dose.scheduledDateTime.isBefore(now);
         if (dose.status == 'missed' || (dose.status == 'due' && isPast)) {
-          result.add(dose.status == 'due' ? ScheduledDose(
-            medication: dose.medication,
-            petName: dose.petName,
-            scheduledDate: dose.scheduledDate,
-            scheduledTime: dose.scheduledTime,
-            status: 'missed',
-          ) : dose);
+          result.add(
+            dose.status == 'due'
+                ? ScheduledDose(
+                    medication: dose.medication,
+                    petName: dose.petName,
+                    scheduledDate: dose.scheduledDate,
+                    scheduledTime: dose.scheduledTime,
+                    status: 'missed',
+                  )
+                : dose,
+          );
         }
       }
     }
@@ -182,7 +236,9 @@ class DoseLogService {
     final day = DateTime(date.year, date.month, date.day);
     final startDay = DateTime(start.year, start.month, start.day);
     if (day.isBefore(startDay)) return false;
-    final end = med.endDate == null ? null : DateTime.tryParse(med.endDate!);
+    final end = med.endDate == null || med.endDate!.trim().isEmpty
+        ? null
+        : DateTime.tryParse(med.endDate!);
     if (end != null) {
       final endDay = DateTime(end.year, end.month, end.day);
       if (day.isAfter(endDay)) return false;
@@ -212,7 +268,15 @@ class DoseLogService {
     return map[weekday] ?? 'Mon';
   }
 
-  Future<List<Map<String, Object?>>> getRecentLogs({int? petId, int limit = 20}) async {
+  Future<List<Map<String, Object?>>> getRecentLogs({
+    int? petId,
+    int? medicationId,
+    String? status,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? query,
+    int limit = 100,
+  }) async {
     final user = await _auth.getCurrentUser();
     if (user == null) return [];
     final db = await _db.database;
@@ -222,19 +286,51 @@ class DoseLogService {
       where.write(' AND dr.pet_id = ?');
       args.add(petId);
     }
-    return db.rawQuery('''
+    if (medicationId != null) {
+      where.write(' AND dr.medication_id = ?');
+      args.add(medicationId);
+    }
+    if (status != null && status.isNotEmpty) {
+      where.write(' AND dr.status = ?');
+      args.add(status);
+    }
+    if (fromDate != null) {
+      where.write(' AND dr.scheduled_date >= ?');
+      args.add(_dateOnly(fromDate));
+    }
+    if (toDate != null) {
+      where.write(' AND dr.scheduled_date <= ?');
+      args.add(_dateOnly(toDate));
+    }
+    final rows = await db.rawQuery(
+      '''
       SELECT dr.*, m.name AS medication_name, p.name AS pet_name
       FROM dose_records dr
       LEFT JOIN medications m ON m.id = dr.medication_id
       LEFT JOIN pets p ON p.id = dr.pet_id
-      WHERE 
-      ORDER BY dr.logged_at DESC
+      WHERE ${where.toString()}
+      ORDER BY dr.scheduled_date DESC, dr.scheduled_time DESC, dr.logged_at DESC
       LIMIT ?
-    ''', [...args, limit]);
+    ''',
+      [...args, limit],
+    );
+    final q = query?.trim().toLowerCase() ?? '';
+    if (q.isEmpty) return rows;
+    return rows.where((row) {
+      final pet = ((row['pet_name'] as String?) ?? '').toLowerCase();
+      final med = ((row['medication_name'] as String?) ?? '').toLowerCase();
+      final notes = ((row['notes'] as String?) ?? '').toLowerCase();
+      final st = ((row['status'] as String?) ?? '').toLowerCase();
+      return pet.contains(q) ||
+          med.contains(q) ||
+          notes.contains(q) ||
+          st.contains(q);
+    }).toList();
   }
 
   static String _dateOnly(DateTime d) =>
-      '--';
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   static String _timeOfDay(DateTime d) =>
-      ':';
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }

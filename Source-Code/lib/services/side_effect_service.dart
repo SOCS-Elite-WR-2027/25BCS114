@@ -1,11 +1,11 @@
-﻿import '../models/side_effect.dart';
+import '../models/side_effect.dart';
 import 'auth_service.dart';
 import 'db_service.dart';
 
 class SideEffectService {
   SideEffectService({AuthService? auth, DbService? db})
-      : _auth = auth ?? AuthService.instance,
-        _db = db ?? DbService.instance;
+    : _auth = auth ?? AuthService.instance,
+      _db = db ?? DbService.instance;
 
   final AuthService _auth;
   final DbService _db;
@@ -81,7 +81,8 @@ class SideEffectService {
     final user = await _auth.getCurrentUser();
     if (user == null) return [];
     final db = await _db.database;
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT se.*, p.name AS pet_name, m.name AS medication_name
       FROM side_effects se
       LEFT JOIN pets p ON p.id = se.pet_id
@@ -89,15 +90,21 @@ class SideEffectService {
       WHERE se.user_id = ? AND se.pet_id = ?
       ORDER BY se.observed_at DESC
       LIMIT ?
-    ''', [user.id, petId, limit]);
+    ''',
+      [user.id, petId, limit],
+    );
     return rows.map(SideEffect.fromMap).toList();
   }
 
-  Future<List<SideEffect>> getForMedication(int medicationId, {int limit = 50}) async {
+  Future<List<SideEffect>> getForMedication(
+    int medicationId, {
+    int limit = 50,
+  }) async {
     final user = await _auth.getCurrentUser();
     if (user == null) return [];
     final db = await _db.database;
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT se.*, p.name AS pet_name, m.name AS medication_name
       FROM side_effects se
       LEFT JOIN pets p ON p.id = se.pet_id
@@ -105,7 +112,9 @@ class SideEffectService {
       WHERE se.user_id = ? AND se.medication_id = ?
       ORDER BY se.observed_at DESC
       LIMIT ?
-    ''', [user.id, medicationId, limit]);
+    ''',
+      [user.id, medicationId, limit],
+    );
     return rows.map(SideEffect.fromMap).toList();
   }
 
@@ -136,16 +145,29 @@ class SideEffectService {
       args.add(severity);
     }
     if (fromDate != null) {
-      final start = DateTime(fromDate.year, fromDate.month, fromDate.day).toIso8601String();
+      final start = DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+      ).toIso8601String();
       where.write(' AND se.observed_at >= ?');
       args.add(start);
     }
     if (toDate != null) {
-      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999).toIso8601String();
+      final end = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+        999,
+      ).toIso8601String();
       where.write(' AND se.observed_at <= ?');
       args.add(end);
     }
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT se.*, p.name AS pet_name, m.name AS medication_name
       FROM side_effects se
       LEFT JOIN pets p ON p.id = se.pet_id
@@ -153,17 +175,21 @@ class SideEffectService {
       WHERE ${where.toString()}
       ORDER BY se.observed_at DESC
       LIMIT ?
-    ''', [...args, limit]);
+    ''',
+      [...args, limit],
+    );
     var list = rows.map(SideEffect.fromMap).toList();
     final q = query?.trim().toLowerCase() ?? '';
     if (q.isNotEmpty) {
       list = list
-          .where((s) =>
-              s.symptoms.toLowerCase().contains(q) ||
-              s.notes.toLowerCase().contains(q) ||
-              (s.petName?.toLowerCase().contains(q) ?? false) ||
-              (s.medicationName?.toLowerCase().contains(q) ?? false) ||
-              s.severity.toLowerCase().contains(q))
+          .where(
+            (s) =>
+                s.symptoms.toLowerCase().contains(q) ||
+                s.notes.toLowerCase().contains(q) ||
+                (s.petName?.toLowerCase().contains(q) ?? false) ||
+                (s.medicationName?.toLowerCase().contains(q) ?? false) ||
+                s.severity.toLowerCase().contains(q),
+          )
           .toList();
     }
     return list;
