@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eaa976d] - 2026-12-24 04:20:11 IST
+
+- **Progression**: `fd2cc75` --> `eaa976d`
+- **New Commit Hash**: `eaa976d`
+- **Timestamp (IST)**: 2026-12-24 04:20:11 IST
+- **Commit Message**: `Search and filtering`
+
+### Progression Summary
+Added search and filter support across dose logs, side effects, pets, and medications with pet, status, severity, and date controls.
+Repaired interpolated SQL WHERE clauses in DoseLogService and corrected stock adjustments when dose status changes.
+Verified the stage with flutter analyze (no issues) and flutter test (10/10 passed).
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this search and filtering work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [fd2cc75] - 2026-12-24 04:19:13 IST
 
 - **Progression**: `5dbbc54` --> `fd2cc75`
