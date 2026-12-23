@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [890ab4a] - 2026-12-23 10:21:55 IST
+
+- **Progression**: `7b4b89a` --> `588e41b` --> `890ab4a`
+- **Old Commit Hash**: `7b4b89a` (changelog commit: `588e41b`)
+- **New Commit Hash**: `890ab4a`
+- **Timestamp (IST)**: `2026-12-23 10:21:55 IST`
+- **Commit Message**: `Support multiple pet profiles`
+
+### Progression Summary
+Added persisted per-user pet selection so multiple pets can be managed without mixing records.
+Updated dashboard data loading to read real pet records and filter medication/dose counts by the selected pet when chosen.
+Added a dashboard pet selector (All pets or a specific pet) with contextual overview text and refresh-safe selection handling.
+Kept user-scoped storage boundaries intact and verified flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this multi-pet management work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [7b4b89a] - 2026-12-23 10:16:46 IST
 
 - **Progression**: `f715688` --> `7ced14b` --> `7b4b89a`
