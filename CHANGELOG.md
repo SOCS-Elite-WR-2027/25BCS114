@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9f3c291] - 2026-12-23 11:24:10 IST
+
+- **Progression**: `6fcb149` --> `167aef1` --> `9f3c291`
+- **Old Commit Hash**: `6fcb149` (changelog commit: `167aef1`)
+- **New Commit Hash**: `9f3c291`
+- **Timestamp (IST)**: `2026-12-23 11:24:10 IST`
+- **Commit Message**: `Create medication history screen`
+
+### Progression Summary
+Implemented a real medication history screen that loads persisted dose records from local SQLite storage.
+Displayed pet/medication context, status (given/missed/skipped), scheduled date/time, and optional notes with clear status icons.
+Added loading, empty-state, and pull-to-refresh behavior so history reflects actual logged dose data.
+Verified the screen with flutter analyze and flutter test passing before commit.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this medication history screen work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [6fcb149] - 2026-12-23 11:19:55 IST
 
 - **Progression**: `90883b5` --> `d05f3b8` --> `6fcb149`
