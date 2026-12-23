@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f715688] - 2026-12-23 10:11:52 IST
+
+- **Progression**: `1f86d87` --> `4fd8dcb` --> `f715688`
+- **Old Commit Hash**: `1f86d87` (changelog commit: `4fd8dcb`)
+- **New Commit Hash**: `f715688`
+- **Timestamp (IST)**: `2026-12-23 10:11:52 IST`
+- **Commit Message**: `Add pet registration feature`
+
+### Progression Summary
+Added real pet registration with a SQLite pets table (user-scoped) and a Pet model/service for saving and listing pets.
+Built an Add Pet form with required validation, DOB/age handling, weight checks, and optional fields for allergies, conditions, and notes.
+Integrated image_picker so users can attach an optional pet photo stored locally and shown in the pet list.
+Updated My Pets to load saved pets from storage and refresh after adding, with analyze/tests passing.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this pet registration implementation.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [1f86d87] - 2026-12-23 10:03:51 IST
 
 - **Progression**: `9bae5fd` --> `bfbbd69` --> `1f86d87`
