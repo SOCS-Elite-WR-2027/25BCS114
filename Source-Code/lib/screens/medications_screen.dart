@@ -39,6 +39,7 @@ class MedicationsScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'add-medication-fab',
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Medication setup will be available in an upcoming step.')),

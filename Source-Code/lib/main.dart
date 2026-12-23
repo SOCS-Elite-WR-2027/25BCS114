@@ -1,15 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/main_shell.dart';
+import 'screens/onboarding_screen.dart';
+import 'services/app_preferences.dart';
 import 'theme/paw_pulse_theme.dart';
 
-void main() {
-  runApp(const PawPulseApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await AppPreferences.load();
+  runApp(PawPulseApp(showOnboarding: !prefs.onboardingComplete, prefs: prefs));
 }
 
 /// Root PawPulse application.
 class PawPulseApp extends StatelessWidget {
-  const PawPulseApp({super.key});
+  const PawPulseApp({super.key, this.showOnboarding = false, this.prefs});
+
+  final bool showOnboarding;
+  final AppPreferences? prefs;
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +26,11 @@ class PawPulseApp extends StatelessWidget {
       theme: PawPulseTheme.light,
       darkTheme: PawPulseTheme.dark,
       themeMode: ThemeMode.system,
-      home: const MainShell(),
+      home: showOnboarding && prefs != null
+          ? OnboardingScreen(prefs: prefs!)
+          : const MainShell(),
     );
   }
 }
+
 
