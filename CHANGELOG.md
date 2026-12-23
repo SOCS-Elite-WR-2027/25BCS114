@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f653e7d] - 2026-12-23 10:26:43 IST
+
+- **Progression**: `890ab4a` --> `79cf69c` --> `f653e7d`
+- **Old Commit Hash**: `890ab4a` (changelog commit: `79cf69c`)
+- **New Commit Hash**: `f653e7d`
+- **Timestamp (IST)**: `2026-12-23 10:26:43 IST`
+- **Commit Message**: `Add medication registration`
+
+### Progression Summary
+Added a user-scoped medications SQLite table and Medication model/service for real CRUD storage linked to pets.
+Built an Add/Edit Medication form with pet selection, validation, dosage/quantity checks, and start/end date controls.
+Updated Medications screen to list saved medications from the database with edit and delete actions.
+Kept records tied to the signed-in user and selected pet relationships; flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this medication registration work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [890ab4a] - 2026-12-23 10:21:55 IST
 
 - **Progression**: `7b4b89a` --> `588e41b` --> `890ab4a`
