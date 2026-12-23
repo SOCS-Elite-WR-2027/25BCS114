@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5dbbc54] - 2026-12-24 04:18:17 IST
+
+- **Progression**: `582010e` --> `5dbbc54`
+- **New Commit Hash**: `5dbbc54`
+- **Timestamp (IST)**: 2026-12-24 04:18:17 IST
+- **Commit Message**: `Medication report sharing and PDF generation`
+
+### Progression Summary
+Added PDF medication report generation with pet details, medications, schedules, dose logs, side effects, and veterinarian records.
+Added report preview/print/share screen using pdf and printing packages, with error handling and date-range selection.
+Verified PDF generation with an automated test and confirmed flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this PDF report work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [582010e] - 2026-12-24 04:17:04 IST
 
 - **Progression**: `b323bbf` --> `582010e`
