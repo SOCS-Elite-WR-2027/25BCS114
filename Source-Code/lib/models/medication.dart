@@ -18,6 +18,7 @@ class Medication {
     this.veterinarianName = '',
     this.totalQuantity,
     this.remainingQuantity,
+    this.lowStockThreshold,
     this.status = 'active',
     required this.createdAt,
   });
@@ -40,6 +41,7 @@ class Medication {
   final String veterinarianName;
   final double? totalQuantity;
   final double? remainingQuantity;
+  final double? lowStockThreshold;
   final String status;
   final String createdAt;
 
@@ -62,6 +64,7 @@ class Medication {
         'veterinarian_name': veterinarianName,
         'total_quantity': totalQuantity,
         'remaining_quantity': remainingQuantity,
+        'low_stock_threshold': lowStockThreshold,
         'status': status,
         'created_at': createdAt,
       };
@@ -85,6 +88,7 @@ class Medication {
         veterinarianName: (map['veterinarian_name'] as String?) ?? '',
         totalQuantity: (map['total_quantity'] as num?)?.toDouble(),
         remainingQuantity: (map['remaining_quantity'] as num?)?.toDouble(),
+        lowStockThreshold: (map['low_stock_threshold'] as num?)?.toDouble(),
         status: (map['status'] as String?) ?? 'active',
         createdAt: (map['created_at'] as String?) ?? '',
       );
@@ -115,5 +119,28 @@ class Medication {
       default:
         return frequency.isEmpty ? times : '$frequency • $times';
     }
+  }
+
+  bool get isLowStock {
+    final remaining = remainingQuantity;
+    final threshold = lowStockThreshold;
+    if (remaining == null || threshold == null) return false;
+    return remaining <= threshold;
+  }
+
+  String get inventoryLabel {
+    final remaining = remainingQuantity;
+    final total = totalQuantity;
+    if (remaining == null && total == null) return 'No inventory tracked';
+    final r = _fmtNum(remaining);
+    final t = _fmtNum(total);
+    if (remaining != null && total != null) return '$r / $t left';
+    if (remaining != null) return '$r left';
+    return '$t total';
+  }
+
+  static String _fmtNum(double? v) {
+    if (v == null) return '';
+    return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
   }
 }

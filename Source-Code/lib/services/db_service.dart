@@ -19,7 +19,7 @@ class DbService {
     final path = p.join(dir, 'pawpulse.db');
     return openDatabase(
       path,
-      version: 4,
+      version: 5,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -40,6 +40,9 @@ class DbService {
         }
         if (oldVersion < 4) {
           await _upgradeMedicationsV4(db);
+        }
+        if (oldVersion < 5) {
+          await _upgradeMedicationsV5(db);
         }
       },
     );
@@ -102,6 +105,7 @@ class DbService {
         veterinarian_name TEXT NOT NULL DEFAULT '',
         total_quantity REAL,
         remaining_quantity REAL,
+        low_stock_threshold REAL,
         status TEXT NOT NULL DEFAULT 'active',
         created_at TEXT NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -123,6 +127,14 @@ class DbService {
     }
     if (!names.contains('schedule_days')) {
       await db.execute("ALTER TABLE medications ADD COLUMN schedule_days TEXT NOT NULL DEFAULT ''");
+    }
+  }
+
+  Future<void> _upgradeMedicationsV5(Database db) async {
+    final columns = await db.rawQuery("PRAGMA table_info(medications)");
+    final names = columns.map((c) => c['name'] as String).toSet();
+    if (!names.contains('low_stock_threshold')) {
+      await db.execute('ALTER TABLE medications ADD COLUMN low_stock_threshold REAL');
     }
   }
 }

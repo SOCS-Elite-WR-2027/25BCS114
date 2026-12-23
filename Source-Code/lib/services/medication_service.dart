@@ -64,4 +64,30 @@ class MedicationService {
     if (rows.isEmpty) return null;
     return Medication.fromMap(rows.first);
   }
+
+  Future<void> updateInventory({
+    required int medicationId,
+    required double remainingQuantity,
+    double? totalQuantity,
+    double? lowStockThreshold,
+  }) async {
+    final user = await _auth.getCurrentUser();
+    if (user == null) throw Exception('Please sign in.');
+    if (remainingQuantity < 0) throw Exception('Remaining quantity cannot be negative.');
+    if (totalQuantity != null && totalQuantity < 0) throw Exception('Total quantity cannot be negative.');
+    if (totalQuantity != null && remainingQuantity > totalQuantity) {
+      throw Exception('Remaining quantity cannot be greater than total quantity.');
+    }
+    final db = await _db.database;
+    await db.update(
+      'medications',
+      {
+        'remaining_quantity': remainingQuantity,
+        'total_quantity': totalQuantity,
+        'low_stock_threshold': lowStockThreshold,
+      },
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [medicationId, user.id],
+    );
+  }
 }

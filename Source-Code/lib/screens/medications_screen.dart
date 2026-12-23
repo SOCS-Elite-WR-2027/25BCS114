@@ -42,6 +42,98 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
     if (changed == true) _reload();
   }
 
+  Future<void> _updateStock(Medication med) async {
+    if (med.id == null) return;
+    final totalCtrl = TextEditingController(text: med.totalQuantity?.toString() ?? '');
+    final remainingCtrl = TextEditingController(text: med.remainingQuantity?.toString() ?? '');
+    final thresholdCtrl = TextEditingController(text: med.lowStockThreshold?.toString() ?? '');
+    final formKey = GlobalKey<FormState>();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Update stock: ${med.name}'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: totalCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Total quantity'),
+                validator: (v) {
+                  final t = (v ?? '').trim();
+                  if (t.isEmpty) return null;
+                  final n = double.tryParse(t);
+                  if (n == null || n < 0) return 'Invalid total';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: remainingCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Remaining quantity *'),
+                validator: (v) {
+                  final n = double.tryParse((v ?? '').trim());
+                  if (n == null || n < 0) return 'Invalid remaining';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: thresholdCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Low stock warning at'),
+                validator: (v) {
+                  final t = (v ?? '').trim();
+                  if (t.isEmpty) return null;
+                  final n = double.tryParse(t);
+                  if (n == null || n < 0) return 'Invalid threshold';
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              if (!formKey.currentState!.validate()) return;
+              final total = totalCtrl.text.trim().isEmpty ? null : double.parse(totalCtrl.text.trim());
+              final remaining = double.parse(remainingCtrl.text.trim());
+              if (total != null && remaining > total) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Remaining cannot exceed total.')));
+                return;
+              }
+              Navigator.pop(context, true);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+    try {
+      final total = totalCtrl.text.trim().isEmpty ? null : double.parse(totalCtrl.text.trim());
+      final remaining = double.parse(remainingCtrl.text.trim());
+      final threshold = thresholdCtrl.text.trim().isEmpty ? null : double.parse(thresholdCtrl.text.trim());
+      await _medService.updateInventory(
+        medicationId: med.id!,
+        remainingQuantity: remaining,
+        totalQuantity: total,
+        lowStockThreshold: threshold,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Inventory updated.')));
+      _reload();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not update inventory: $e')));
+    }
+  }
+
   Future<void> _delete(Medication med) async {
     if (med.id == null) return;
     final ok = await showDialog<bool>(
@@ -112,14 +204,30 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     child: Icon(Icons.medication_rounded, color: Theme.of(context).colorScheme.primary),
                   ),
                   title: Text(med.name),
-                  subtitle: Text('$petName ? ${med.dosageLabel} ? ${med.scheduleSummary}'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$petName ? ${med.dosageLabel} ? ${med.scheduleSummary}'),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Inventory: ${med.inventoryLabel}${med.isLowStock ? ' ? Low stock' : ''}',
+                        style: TextStyle(
+                          color: med.isLowStock ? Theme.of(context).colorScheme.error : null,
+                          fontWeight: med.isLowStock ? FontWeight.w600 : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  isThreeLine: true,
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) {
                       if (v == 'edit') _openAdd(med);
+                      if (v == 'stock') _updateStock(med);
                       if (v == 'delete') _delete(med);
                     },
                     itemBuilder: (context) => const [
                       PopupMenuItem(value: 'edit', child: Text('Edit')),
+                      PopupMenuItem(value: 'stock', child: Text('Update stock')),
                       PopupMenuItem(value: 'delete', child: Text('Delete')),
                     ],
                   ),

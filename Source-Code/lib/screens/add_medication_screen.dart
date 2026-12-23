@@ -23,6 +23,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
   final _vetName = TextEditingController();
   final _totalQty = TextEditingController();
   final _remainingQty = TextEditingController();
+  final _lowStock = TextEditingController();
 
   final _petService = PetService();
   final _medService = MedicationService();
@@ -65,6 +66,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       _vetName.text = m.veterinarianName;
       _totalQty.text = m.totalQuantity?.toString() ?? '';
       _remainingQty.text = m.remainingQuantity?.toString() ?? '';
+      _lowStock.text = m.lowStockThreshold?.toString() ?? '';
       _petId = m.petId;
       _category = m.category;
       _unit = m.dosageUnit;
@@ -98,6 +100,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     _vetName.dispose();
     _totalQty.dispose();
     _remainingQty.dispose();
+    _lowStock.dispose();
     super.dispose();
   }
 
@@ -177,8 +180,14 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     }
     final total = double.parse(_totalQty.text.trim());
     final remaining = double.parse(_remainingQty.text.trim());
+    final lowStockText = _lowStock.text.trim();
+    final lowStock = lowStockText.isEmpty ? null : double.parse(lowStockText);
     if (remaining > total) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Remaining quantity cannot be greater than total quantity.')));
+      return;
+    }
+    if (lowStock != null && lowStock > total) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Low-stock threshold cannot be greater than total quantity.')));
       return;
     }
     setState(() => _saving = true);
@@ -203,6 +212,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         veterinarianName: _vetName.text.trim(),
         totalQuantity: total,
         remainingQuantity: remaining,
+        lowStockThreshold: lowStock,
         status: widget.medication?.status ?? 'active',
         createdAt: widget.medication?.createdAt ?? DateTime.now().toIso8601String(),
       );
@@ -232,6 +242,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         veterinarianName: med.veterinarianName,
         totalQuantity: med.totalQuantity,
         remainingQuantity: med.remainingQuantity,
+        lowStockThreshold: med.lowStockThreshold,
         status: med.status,
         createdAt: med.createdAt,
       );
@@ -456,6 +467,19 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _lowStock,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(labelText: 'Low stock warning at (optional)', prefixIcon: Icon(Icons.warning_amber_rounded)),
+                      validator: (v) {
+                        final t = (v ?? '').trim();
+                        if (t.isEmpty) return null;
+                        final n = double.tryParse(t);
+                        if (n == null || n < 0) return 'Enter a valid threshold.';
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 20),
                     Row(
