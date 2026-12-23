@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9153f0e] - 2026-12-23 10:33:05 IST
+
+- **Progression**: `f653e7d` --> `560719d` --> `9153f0e`
+- **Old Commit Hash**: `f653e7d` (changelog commit: `560719d`)
+- **New Commit Hash**: `9153f0e`
+- **Timestamp (IST)**: `2026-12-23 10:33:05 IST`
+- **Commit Message**: `Implement medication scheduling`
+
+### Progression Summary
+Added real medication scheduling fields (frequency type, reminder times, selected days) to the medication model and local SQLite schema.
+Upgraded the Add/Edit Medication flow with time picking, multi-time schedules, weekly/custom day selection, and schedule validation.
+Persisted schedule data through the existing medication service so saved records keep their configured timing.
+Updated medication list display to show the stored schedule summary; flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this medication scheduling implementation.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [f653e7d] - 2026-12-23 10:26:43 IST
 
 - **Progression**: `890ab4a` --> `79cf69c` --> `f653e7d`
