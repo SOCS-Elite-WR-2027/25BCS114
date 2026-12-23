@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8e5a513] - 2026-12-23 09:53:41 IST
+
+- **Progression**: `cd39cc6` --> `041ffa4` --> `8e5a513`
+- **Old Commit Hash**: `cd39cc6` (changelog commit: `041ffa4`)
+- **New Commit Hash**: `8e5a513`
+- **Timestamp (IST)**: `2026-12-23 09:53:41 IST`
+- **Commit Message**: `Add welcome and onboarding screen`
+
+### Progression Summary
+Added a first-run PawPulse onboarding flow with three benefit pages, page indicators, Skip, and Next/Get Started actions.
+Connected onboarding to persisted local app preferences so completion is remembered across launches without fake data.
+Added Log in and Sign up entry points that route into the main shell Profile tab and enabled initial tab selection.
+Updated tests for onboarding completion and fixed duplicate FAB hero tags; flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log captures VS Code /commit and extension shortcut activity, not this onboarding implementation work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [cd39cc6] - 2026-12-23 09:19:38 IST
 
 - **Progression**: `c42c8ed` --> `cd39cc6`
