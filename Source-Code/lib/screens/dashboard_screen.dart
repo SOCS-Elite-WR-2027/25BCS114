@@ -31,6 +31,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await _future;
   }
 
+  Future<void> _selectPet(int? petId) async {
+    await _service.setSelectedPet(petId);
+    await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -70,6 +75,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final greeting = (name == null || name.isEmpty) ? 'Welcome to PawPulse' : 'Welcome back, $name';
           final hasPets = stats.petCount > 0;
           final hasMeds = stats.activeMedicationCount > 0;
+          final selectedPet = stats.selectedPet;
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -80,10 +86,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   hasPets
-                      ? 'Here is your pet medication overview for today.'
+                      ? (selectedPet == null
+                          ? 'Here is your pet medication overview for today.'
+                          : 'Showing today\'s overview for ${selectedPet.name}.')
                       : 'Add a pet and medication to start tracking care with confidence.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                 ),
+                if (stats.pets.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<int?>(
+                    initialValue: selectedPet?.id,
+                    decoration: const InputDecoration(labelText: 'Viewing', prefixIcon: Icon(Icons.filter_alt_outlined)),
+                    items: [
+                      const DropdownMenuItem<int?>(value: null, child: Text('All pets')),
+                      ...stats.pets.map((p) => DropdownMenuItem<int?>(value: p.id, child: Text(p.name))),
+                    ],
+                    onChanged: _selectPet,
+                  ),
+                ],
                 const SizedBox(height: 20),
                 const PawPulseSectionHeader(title: 'At a glance'),
                 const SizedBox(height: 12),
