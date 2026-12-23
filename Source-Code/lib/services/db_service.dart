@@ -19,7 +19,7 @@ class DbService {
     final path = p.join(dir, 'pawpulse.db');
     return openDatabase(
       path,
-      version: 5,
+      version: 6,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -27,6 +27,7 @@ class DbService {
         await _createUsers(db);
         await _createPets(db);
         await _createMedications(db);
+        await _createDoseRecords(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 1) {
@@ -43,6 +44,9 @@ class DbService {
         }
         if (oldVersion < 5) {
           await _upgradeMedicationsV5(db);
+        }
+        if (oldVersion < 6) {
+          await _createDoseRecords(db);
         }
       },
     );
@@ -136,6 +140,27 @@ class DbService {
     if (!names.contains('low_stock_threshold')) {
       await db.execute('ALTER TABLE medications ADD COLUMN low_stock_threshold REAL');
     }
+  }
+
+  Future<void> _createDoseRecords(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS dose_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        pet_id INTEGER NOT NULL,
+        medication_id INTEGER NOT NULL,
+        scheduled_date TEXT NOT NULL,
+        scheduled_time TEXT NOT NULL,
+        status TEXT NOT NULL,
+        logged_at TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
+        FOREIGN KEY (medication_id) REFERENCES medications(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_dose_user_date ON dose_records(user_id, scheduled_date)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_dose_pet ON dose_records(pet_id)');
   }
 }
 

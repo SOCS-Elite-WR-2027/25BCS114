@@ -7,6 +7,7 @@ import '../services/notification_service.dart';
 import '../services/pet_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import 'add_medication_screen.dart';
+import 'log_dose_sheet.dart';
 
 /// Medication list and management entry point.
 class MedicationsScreen extends StatefulWidget {
@@ -40,6 +41,19 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
       MaterialPageRoute(builder: (_) => AddMedicationScreen(medication: med)),
     );
     if (changed == true) _reload();
+  }
+
+  Future<void> _logDose(Medication med) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => LogDoseSheet(medication: med),
+    );
+    if (saved == true) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dose logged.')));
+      _reload();
+    }
   }
 
   Future<void> _updateStock(Medication med) async {
@@ -221,11 +235,13 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                   isThreeLine: true,
                   trailing: PopupMenuButton<String>(
                     onSelected: (v) {
+                      if (v == 'log') _logDose(med);
                       if (v == 'edit') _openAdd(med);
                       if (v == 'stock') _updateStock(med);
                       if (v == 'delete') _delete(med);
                     },
                     itemBuilder: (context) => const [
+                      PopupMenuItem(value: 'log', child: Text('Log dose')),
                       PopupMenuItem(value: 'edit', child: Text('Edit')),
                       PopupMenuItem(value: 'stock', child: Text('Update stock')),
                       PopupMenuItem(value: 'delete', child: Text('Delete')),
