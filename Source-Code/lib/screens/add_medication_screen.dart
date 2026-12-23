@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/medication.dart';
 import '../models/pet.dart';
 import '../services/medication_service.dart';
+import '../services/notification_service.dart';
 import '../services/pet_service.dart';
 
 class AddMedicationScreen extends StatefulWidget {
@@ -205,11 +206,37 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
         status: widget.medication?.status ?? 'active',
         createdAt: widget.medication?.createdAt ?? DateTime.now().toIso8601String(),
       );
+      int medId;
       if (_isEditing) {
         await _medService.updateMedication(med);
+        medId = med.id!;
       } else {
-        await _medService.addMedication(med);
+        medId = await _medService.addMedication(med);
       }
+      final saved = Medication(
+        id: medId,
+        userId: med.userId,
+        petId: med.petId,
+        name: med.name,
+        category: med.category,
+        dosage: med.dosage,
+        dosageUnit: med.dosageUnit,
+        administrationMethod: med.administrationMethod,
+        startDate: med.startDate,
+        endDate: med.endDate,
+        frequency: med.frequency,
+        frequencyType: med.frequencyType,
+        scheduleTimes: med.scheduleTimes,
+        scheduleDays: med.scheduleDays,
+        instructions: med.instructions,
+        veterinarianName: med.veterinarianName,
+        totalQuantity: med.totalQuantity,
+        remainingQuantity: med.remainingQuantity,
+        status: med.status,
+        createdAt: med.createdAt,
+      );
+      final pet = _pets.where((p) => p.id == saved.petId).cast<Pet?>().firstWhere((p) => p != null, orElse: () => null);
+      await NotificationService.instance.scheduleForMedication(saved, pet: pet);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_isEditing ? 'Medication updated.' : 'Medication saved.')));
       Navigator.of(context).pop(true);

@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/app_preferences.dart';
+import 'services/notification_service.dart';
 import 'theme/paw_pulse_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await AppPreferences.load();
+  await NotificationService.instance.init();
   runApp(PawPulseApp(showOnboarding: !prefs.onboardingComplete, prefs: prefs));
 }
 

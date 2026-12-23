@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/medication.dart';
 import '../models/pet.dart';
 import '../services/medication_service.dart';
+import '../services/notification_service.dart';
 import '../services/pet_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import 'add_medication_screen.dart';
@@ -55,6 +56,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
       ),
     );
     if (ok != true) return;
+    await NotificationService.instance.cancelForMedication(med.id!);
     await _medService.deleteMedication(med.id!);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Medication deleted.')));
