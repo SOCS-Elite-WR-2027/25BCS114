@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [582010e] - 2026-12-24 04:17:04 IST
+
+- **Progression**: `b323bbf` --> `582010e`
+- **New Commit Hash**: `582010e`
+- **Timestamp (IST)**: 2026-12-24 04:17:04 IST
+- **Commit Message**: `Veterinarian information management`
+
+### Progression Summary
+Added veterinarian CRUD with persisted SQLite table (schema v8), model, service, and management screen.
+Associated veterinarian records with pets and displayed them on individual pet profiles.
+Verified the stage with flutter analyze (no issues) and flutter test (10/10 passed).
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this veterinarian management work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [b323bbf] - 2026-12-24 04:16:05 IST
 
 - **Progression**: `1396ae8` --> `b323bbf`
