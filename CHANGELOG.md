@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9bae5fd] - 2026-12-23 10:00:43 IST
+
+- **Progression**: `8e5a513` --> `7da1946` --> `9bae5fd`
+- **Old Commit Hash**: `8e5a513` (changelog commit: `7da1946`)
+- **New Commit Hash**: `9bae5fd`
+- **Timestamp (IST)**: `2026-12-23 10:00:43 IST`
+- **Commit Message**: `Implement user authentication screens`
+
+### Progression Summary
+Implemented real local authentication with a SQLite-backed user table and salted SHA-256 password hashing (no fake login).
+Added registration and login screens with required-field/email/password validation, password visibility toggles, and clear error handling.
+Persisted the signed-in session on device and updated Profile to show account details, login/sign-up actions, and logout confirmation.
+Added auth/data service foundations for user-scoped records and verified flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log contains VS Code /commit prompts and C/C++ shortcut activity, not this authentication implementation work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [8e5a513] - 2026-12-23 09:53:41 IST
 
 - **Progression**: `cd39cc6` --> `041ffa4` --> `8e5a513`
