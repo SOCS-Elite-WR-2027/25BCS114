@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fd2cc75] - 2026-12-24 04:19:13 IST
+
+- **Progression**: `5dbbc54` --> `fd2cc75`
+- **New Commit Hash**: `fd2cc75`
+- **Timestamp (IST)**: 2026-12-24 04:19:13 IST
+- **Commit Message**: `Medication history and reports`
+
+### Progression Summary
+Expanded medication history into a unified timeline of given, missed, and pending doses plus side-effect records.
+Added loading, empty states, refresh, and direct access to veterinary PDF report generation.
+Verified the stage with flutter analyze (no issues) and flutter test (10/10 passed).
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this medication history work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [5dbbc54] - 2026-12-24 04:18:17 IST
 
 - **Progression**: `582010e` --> `5dbbc54`
