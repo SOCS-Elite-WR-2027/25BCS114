@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
+import 'reminder_settings_screen.dart';
 
 /// User profile and app settings.
 class ProfileScreen extends StatefulWidget {
@@ -122,6 +123,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 16),
+                PawPulseCard(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Reminder settings',
+                  subtitle: 'Manage medication notifications',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Enable or disable reminders, adjust reminder timing, and manage notification permission.'),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const ReminderSettingsScreen()),
+                          );
+                        },
+                        icon: const Icon(Icons.tune_rounded),
+                        label: const Text('Open reminder settings'),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 16),
                 const PawPulseCard(
                   icon: Icons.info_outline_rounded,

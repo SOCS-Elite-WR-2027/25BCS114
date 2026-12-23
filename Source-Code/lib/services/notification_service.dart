@@ -6,6 +6,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../models/medication.dart';
 import '../models/pet.dart';
+import 'app_preferences.dart';
+import 'db_service.dart';
 
 class NotificationService {
   NotificationService._();
@@ -36,10 +38,23 @@ class NotificationService {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: android);
     await _plugin.initialize(settings: settings);
-
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    await androidPlugin?.requestNotificationsPermission();
     _initialized = true;
+  }
+
+  Future<bool> requestPermission() async {
+    await init();
+    if (kIsWeb) return false;
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final granted = await androidPlugin?.requestNotificationsPermission();
+    return granted ?? true;
+  }
+
+  Future<bool> areNotificationsEnabled() async {
+    await init();
+    if (kIsWeb) return false;
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final enabled = await androidPlugin?.areNotificationsEnabled();
+    return enabled ?? true;
   }
 
   Future<void> scheduleForMedication(Medication medication, {Pet? pet}) async {
@@ -47,6 +62,10 @@ class NotificationService {
     if (kIsWeb || medication.id == null) return;
     await cancelForMedication(medication.id!);
     if (medication.status != 'active') return;
+
+    final prefs = await AppPreferences.load();
+    if (!prefs.remindersEnabled) return;
+    final leadMinutes = prefs.reminderLeadMinutes;
 
     final now = tz.TZDateTime.now(tz.local);
     final start = DateTime.tryParse(medication.startDate);
@@ -77,13 +96,14 @@ class NotificationService {
         final hour = int.tryParse(parts[0]);
         final minute = int.tryParse(parts[1]);
         if (hour == null || minute == null) continue;
-        final scheduled = tz.TZDateTime(tz.local, date.year, date.month, date.day, hour, minute);
+        final scheduled = tz.TZDateTime(tz.local, date.year, date.month, date.day, hour, minute)
+            .subtract(Duration(minutes: leadMinutes));
         if (!scheduled.isAfter(now)) continue;
         final id = _notificationId(medication.id!, dayOffset, i);
         await _plugin.zonedSchedule(
           id: id,
           title: 'PawPulse medication reminder',
-          body: body,
+          body: leadMinutes > 0 ? '$body (in $leadMinutes min)' : body,
           scheduledDate: scheduled,
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
@@ -107,6 +127,45 @@ class NotificationService {
       for (var i = 0; i < 10; i++) {
         await _plugin.cancel(id: _notificationId(medicationId, dayOffset, i));
       }
+    }
+  }
+
+  Future<void> cancelAll() async {
+    await init();
+    if (kIsWeb) return;
+    await _plugin.cancelAll();
+  }
+
+  Future<void> rescheduleAllActiveMedications() async {
+    await init();
+    if (kIsWeb) return;
+    final prefs = await AppPreferences.load();
+    // Clear existing scheduled reminders, then reschedule based on current settings.
+    await cancelAll();
+    if (!prefs.remindersEnabled) return;
+
+    final db = await DbService.instance.database;
+    final rows = await db.rawQuery('''
+      SELECT m.*, p.name AS pet_name
+      FROM medications m
+      LEFT JOIN pets p ON p.id = m.pet_id
+      WHERE (m.status IS NULL OR m.status = 'active')
+    ''');
+    for (final row in rows) {
+      final med = Medication.fromMap(row);
+      final petName = row['pet_name'] as String?;
+      final pet = petName == null
+          ? null
+          : Pet(
+              id: med.petId,
+              userId: med.userId,
+              name: petName,
+              type: '',
+              breed: '',
+              gender: '',
+              createdAt: '',
+            );
+      await scheduleForMedication(med, pet: pet);
     }
   }
 
