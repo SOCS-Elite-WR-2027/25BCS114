@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cd39cc6] - 2026-12-23 09:19:38 IST
+
+- **Progression**: `c42c8ed` --> `cd39cc6`
+- **Old Commit Hash**: `c42c8ed`
+- **New Commit Hash**: `cd39cc6`
+- **Timestamp (IST)**: `2026-12-23 09:19:38 IST`
+- **Commit Message**: `Implement main app navigation`
+
+### Progression Summary
+Added a Material 3 bottom-navigation shell (Dashboard, My Pets, Medications, History, Profile) with state-preserving IndexedStack routing.
+Created real screen entry points with branded empty states and quick actions for pets, medications, history, and profile.
+Replaced the counter-demo home with PawPulseApp launching MainShell while keeping the existing PawPulse theme and reusable components.
+Updated widget tests for navigation/tab switching and confirmed flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log shows VS Code /commit prompts and C/C++ extension shortcuts, not this navigation implementation work.
+No new keylogger session log was produced for this 2026-12-23 change, so the log does not corroborate it.
+Only .gitkeep is tracked in the logs folder; session .log files remain untracked.
+
+---
+
 ## [f292f94] - 2026-12-22 20:38:12 IST
 
 - **Progression**: `b99ab53` --> `8464d9d` --> `f292f94`
