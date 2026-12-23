@@ -19,7 +19,7 @@ class DbService {
     final path = p.join(dir, 'pawpulse.db');
     return openDatabase(
       path,
-      version: 7,
+      version: 8,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -29,6 +29,7 @@ class DbService {
         await _createMedications(db);
         await _createDoseRecords(db);
         await _createSideEffects(db);
+        await _createVeterinarians(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 1) {
@@ -52,6 +53,10 @@ class DbService {
         if (oldVersion < 7) {
           await _createSideEffects(db);
         }
+        if (oldVersion < 8) {
+          await _createVeterinarians(db);
+          await _upgradeUsersV8(db);
+        }
       },
     );
   }
@@ -64,6 +69,7 @@ class DbService {
         email TEXT NOT NULL UNIQUE,
         password_hash TEXT NOT NULL,
         salt TEXT NOT NULL,
+        photo_path TEXT,
         created_at TEXT NOT NULL
       )
     ''');
@@ -89,7 +95,9 @@ class DbService {
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_pets_user_id ON pets(user_id)');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_pets_user_id ON pets(user_id)',
+    );
   }
 
   Future<void> _createMedications(Database db) async {
@@ -120,21 +128,31 @@ class DbService {
         FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_medications_user_id ON medications(user_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_medications_pet_id ON medications(pet_id)');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_medications_user_id ON medications(user_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_medications_pet_id ON medications(pet_id)',
+    );
   }
 
   Future<void> _upgradeMedicationsV4(Database db) async {
     final columns = await db.rawQuery("PRAGMA table_info(medications)");
     final names = columns.map((c) => c['name'] as String).toSet();
     if (!names.contains('frequency_type')) {
-      await db.execute("ALTER TABLE medications ADD COLUMN frequency_type TEXT NOT NULL DEFAULT 'once_daily'");
+      await db.execute(
+        "ALTER TABLE medications ADD COLUMN frequency_type TEXT NOT NULL DEFAULT 'once_daily'",
+      );
     }
     if (!names.contains('schedule_times')) {
-      await db.execute("ALTER TABLE medications ADD COLUMN schedule_times TEXT NOT NULL DEFAULT ''");
+      await db.execute(
+        "ALTER TABLE medications ADD COLUMN schedule_times TEXT NOT NULL DEFAULT ''",
+      );
     }
     if (!names.contains('schedule_days')) {
-      await db.execute("ALTER TABLE medications ADD COLUMN schedule_days TEXT NOT NULL DEFAULT ''");
+      await db.execute(
+        "ALTER TABLE medications ADD COLUMN schedule_days TEXT NOT NULL DEFAULT ''",
+      );
     }
   }
 
@@ -142,7 +160,9 @@ class DbService {
     final columns = await db.rawQuery("PRAGMA table_info(medications)");
     final names = columns.map((c) => c['name'] as String).toSet();
     if (!names.contains('low_stock_threshold')) {
-      await db.execute('ALTER TABLE medications ADD COLUMN low_stock_threshold REAL');
+      await db.execute(
+        'ALTER TABLE medications ADD COLUMN low_stock_threshold REAL',
+      );
     }
   }
 
@@ -163,8 +183,12 @@ class DbService {
         FOREIGN KEY (medication_id) REFERENCES medications(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_dose_user_date ON dose_records(user_id, scheduled_date)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_dose_pet ON dose_records(pet_id)');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_dose_user_date ON dose_records(user_id, scheduled_date)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_dose_pet ON dose_records(pet_id)',
+    );
   }
 
   Future<void> _createSideEffects(Database db) async {
@@ -184,9 +208,41 @@ class DbService {
         FOREIGN KEY (medication_id) REFERENCES medications(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_side_effects_pet ON side_effects(pet_id, observed_at)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_side_effects_user ON side_effects(user_id, observed_at)');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_side_effects_pet ON side_effects(pet_id, observed_at)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_side_effects_user ON side_effects(user_id, observed_at)',
+    );
+  }
+
+  Future<void> _createVeterinarians(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS veterinarians (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        pet_id INTEGER,
+        name TEXT NOT NULL,
+        clinic_name TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE SET NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_vets_user_id ON veterinarians(user_id)',
+    );
+  }
+
+  Future<void> _upgradeUsersV8(Database db) async {
+    final columns = await db.rawQuery("PRAGMA table_info(users)");
+    final names = columns.map((c) => c['name'] as String).toSet();
+    if (!names.contains('photo_path')) {
+      await db.execute('ALTER TABLE users ADD COLUMN photo_path TEXT');
+    }
   }
 }
-
-
