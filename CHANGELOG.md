@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1f86d87] - 2026-12-23 10:03:51 IST
+
+- **Progression**: `9bae5fd` --> `bfbbd69` --> `1f86d87`
+- **Old Commit Hash**: `9bae5fd` (changelog commit: `bfbbd69`)
+- **New Commit Hash**: `1f86d87`
+- **Timestamp (IST)**: `2026-12-23 10:03:51 IST`
+- **Commit Message**: `Build PawPulse dashboard`
+
+### Progression Summary
+Built a real PawPulse dashboard that loads user-scoped stats from local storage and shows a personalized greeting.
+Added at-a-glance cards for pets, active medications, due today, completed doses, and missed doses with refresh/retry handling.
+Displayed meaningful empty states and quick actions that navigate to pets, medications, history, and profile sections.
+Used safe DB-backed counts so the dashboard works with real data now and expands as later pet/medication tables are added.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and C/C++ shortcut activity, not this dashboard implementation work.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [9bae5fd] - 2026-12-23 10:00:43 IST
 
 - **Progression**: `8e5a513` --> `7da1946` --> `9bae5fd`
