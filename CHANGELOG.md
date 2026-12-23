@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [90883b5] - 2026-12-23 11:10:33 IST
+
+- **Progression**: `8d1525d` --> `453e883` --> `90883b5`
+- **Old Commit Hash**: `8d1525d` (changelog commit: `453e883`)
+- **New Commit Hash**: `90883b5`
+- **Timestamp (IST)**: `2026-12-23 11:10:33 IST`
+- **Commit Message**: `Add medication dose logging`
+
+### Progression Summary
+Added real dose logging with a persisted dose_records table/model for given, skipped, and missed medication events.
+Built a log-dose sheet to capture status, timestamp, and optional notes from the Medications screen.
+Updated dose logging service to store records in SQLite and decrement remaining inventory when a dose is marked given.
+Refreshed medication data after logging and verified flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this dose logging implementation.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [8d1525d] - 2026-12-23 10:51:09 IST
 
 - **Progression**: `c6b7ba5` --> `f4d3058` --> `8d1525d`
