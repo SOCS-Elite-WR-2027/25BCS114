@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6fcb149] - 2026-12-23 11:19:55 IST
+
+- **Progression**: `90883b5` --> `d05f3b8` --> `6fcb149`
+- **Old Commit Hash**: `90883b5` (changelog commit: `d05f3b8`)
+- **New Commit Hash**: `6fcb149`
+- **Timestamp (IST)**: `2026-12-23 11:19:55 IST`
+- **Commit Message**: `Handle missed dose tracking`
+
+### Progression Summary
+Implemented real missed-dose handling by deriving scheduled doses from saved medication schedules and persisted dose records.
+Automatically marks overdue due doses as missed and surfaces them on the dashboard with clear missed indicators.
+Added recovery actions (mark taken/skip) that log against the scheduled dose slot and refresh dashboard stats.
+Updated dose logging to support prefilled scheduled entries and verified flutter analyze and flutter test pass.
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this missed-dose implementation.
+No new keylogger session log was produced for this 2026-12-23 change, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
+
 ## [90883b5] - 2026-12-23 11:10:33 IST
 
 - **Progression**: `8d1525d` --> `453e883` --> `90883b5`
