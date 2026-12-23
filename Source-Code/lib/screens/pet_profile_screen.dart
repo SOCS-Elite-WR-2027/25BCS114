@@ -1,11 +1,14 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../models/pet.dart';
+import '../models/side_effect.dart';
 import '../services/pet_service.dart';
+import '../services/side_effect_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import 'add_pet_screen.dart';
+import 'add_side_effect_screen.dart';
 
 class PetProfileScreen extends StatefulWidget {
   const PetProfileScreen({super.key, required this.petId});
@@ -18,8 +21,10 @@ class PetProfileScreen extends StatefulWidget {
 
 class _PetProfileScreenState extends State<PetProfileScreen> {
   final _service = PetService();
+  final _sideEffectService = SideEffectService();
   Pet? _pet;
   List<Map<String, Object?>> _activeMeds = const [];
+  List<SideEffect> _sideEffects = const [];
   bool _loading = true;
   String? _error;
 
@@ -37,10 +42,12 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
     try {
       final pet = await _service.getPetById(widget.petId);
       final meds = await _service.getActiveMedicationsForPet(widget.petId);
+      final sideEffects = await _sideEffectService.getForPet(widget.petId);
       if (!mounted) return;
       setState(() {
         _pet = pet;
         _activeMeds = meds;
+        _sideEffects = sideEffects;
         _loading = false;
       });
     } catch (e) {
@@ -61,129 +68,200 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
     if (changed == true) await _load();
   }
 
-  Future<void> _delete() async {
+  Future<void> _recordSideEffect() async {
     final pet = _pet;
-    if (pet == null || pet.id == null) return;
-    final confirm = await showDialog<bool>(
+    if (pet == null) return;
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => AddSideEffectScreen(pet: pet)),
+    );
+    if (saved == true) await _load();
+  }
+
+  Future<void> _editSideEffect(SideEffect effect) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => AddSideEffectScreen(pet: _pet, sideEffect: effect)),
+    );
+    if (saved == true) await _load();
+  }
+
+  Future<void> _deleteSideEffect(SideEffect effect) async {
+    if (effect.id == null) return;
+    final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete pet?'),
-        content: Text('Delete ${pet.name} and remove this profile from PawPulse? This cannot be undone.'),
+        title: const Text('Delete side effect?'),
+        content: const Text('Remove this side effect record? This cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
         ],
       ),
     );
-    if (confirm != true) return;
-    try {
-      await _service.deletePet(pet.id!);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${pet.name} was deleted.')));
-      Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete pet: $e')));
-    }
+    if (ok != true) return;
+    await _sideEffectService.deleteSideEffect(effect.id!);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Side effect deleted.')));
+    await _load();
+  }
+
+  Future<void> _deletePet() async {
+    final pet = _pet;
+    if (pet == null || pet.id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete ${pet.name}?'),
+        content: const Text('Deleting this pet will also delete its medications, dose history, and side effects.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _service.deletePet(pet.id!);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${pet.name} deleted.')));
+    Navigator.pop(context, true);
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final pet = _pet;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_pet?.name ?? 'Pet profile'),
+        title: Text(pet?.name ?? 'Pet profile'),
         actions: [
-          IconButton(onPressed: _pet == null ? null : _edit, icon: const Icon(Icons.edit_outlined), tooltip: 'Edit'),
-          IconButton(onPressed: _pet == null ? null : _delete, icon: const Icon(Icons.delete_outline_rounded), tooltip: 'Delete'),
+          if (pet != null) ...[
+            IconButton(
+              tooltip: 'Edit pet',
+              onPressed: _edit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: 'Delete pet',
+              onPressed: _deletePet,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)))
-              : _pet == null
+              ? Center(child: Text(_error!))
+              : pet == null
                   ? const Center(child: Text('Pet not found.'))
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          _buildHeader(context, _pet!),
+                          _Header(pet: pet),
                           const SizedBox(height: 16),
                           PawPulseCard(
                             icon: Icons.info_outline_rounded,
-                            title: 'Details',
-                            subtitle: 'Basic information',
+                            title: 'Basic info',
+                            subtitle: 'Profile details',
                             child: Column(
                               children: [
-                                _row('Type', _pet!.type),
-                                _row('Breed', _pet!.breed.isEmpty ? 'Not specified' : _pet!.breed),
-                                _row('Age / DOB', _pet!.ageOrDobLabel),
-                                _row('Gender', _pet!.gender),
-                                _row('Weight', _pet!.weightKg == null ? 'Not specified' : '${_pet!.weightKg} kg'),
+                                _row('Type', pet.type),
+                                _row('Breed', pet.breed.isEmpty ? 'Not specified' : pet.breed),
+                                _row('Gender', pet.gender.isEmpty ? 'Not specified' : pet.gender),
+                                _row('Birthday', pet.dateOfBirth?.isEmpty ?? true ? pet.ageOrDobLabel : pet.dateOfBirth!),
+                                _row('Weight', pet.weightKg == null ? 'Not specified' : '${pet.weightKg} kg'),
+                                _row('Allergies', pet.allergies.trim().isEmpty ? 'None noted' : pet.allergies),
+                                _row('Conditions', pet.medicalConditions.trim().isEmpty ? 'None noted' : pet.medicalConditions),
                               ],
                             ),
                           ),
                           const SizedBox(height: 16),
                           PawPulseCard(
-                            icon: Icons.health_and_safety_outlined,
-                            title: 'Health',
-                            subtitle: 'Conditions and allergies',
+                            icon: Icons.medication_outlined,
+                            title: 'Active medications',
+                            subtitle: _activeMeds.isEmpty
+                                ? 'No active medications linked to this pet'
+                                : '${_activeMeds.length} active medication(s)',
+                            child: _activeMeds.isEmpty
+                                ? const Text('Medications you add for this pet will appear here.')
+                                : Column(
+                                    children: _activeMeds
+                                        .map(
+                                          (m) => ListTile(
+                                            contentPadding: EdgeInsets.zero,
+                                            leading: const Icon(Icons.medication_rounded),
+                                            title: Text((m['name'] as String?) ?? 'Medication'),
+                                            subtitle: Text(
+                                              [
+                                                if (m['dosage'] != null)
+                                                  '${(m['dosage'] as num).toString()} ${(m['dosage_unit'] as String?) ?? ''}'.trim(),
+                                                if (((m['frequency'] as String?) ?? '').isNotEmpty) m['frequency'] as String,
+                                              ].join(' • '),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                          ),
+                          const SizedBox(height: 16),
+                          PawPulseCard(
+                            icon: Icons.sick_outlined,
+                            title: 'Side effects',
+                            subtitle: _sideEffects.isEmpty
+                                ? 'No side effects recorded'
+                                : '${_sideEffects.length} record(s)',
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Allergies', style: Theme.of(context).textTheme.titleSmall),
-                                const SizedBox(height: 4),
-                                Text(_pet!.allergies.trim().isEmpty ? 'No allergies recorded.' : _pet!.allergies),
-                                const SizedBox(height: 12),
-                                Text('Medical conditions', style: Theme.of(context).textTheme.titleSmall),
-                                const SizedBox(height: 4),
-                                Text(_pet!.medicalConditions.trim().isEmpty ? 'No medical conditions recorded.' : _pet!.medicalConditions),
+                                const Text(
+                                  SideEffectService.disclaimer,
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                                const SizedBox(height: 8),
+                                FilledButton.tonalIcon(
+                                  onPressed: _recordSideEffect,
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: const Text('Record side effect'),
+                                ),
+                                if (_sideEffects.isEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 8),
+                                    child: Text('Recorded side effects for this pet will appear here.'),
+                                  )
+                                else
+                                  ..._sideEffects.map((s) => ListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: Icon(Icons.report_outlined, color: _severityColor(context, s.severity)),
+                                        title: Text(s.symptoms),
+                                        subtitle: Text(
+                                          '${s.medicationName ?? 'Medication'} • ${s.severity} • ${_fmt(s.observedAt)}'
+                                          '${s.notes.trim().isEmpty ? '' : '\nNote: ${s.notes}'}',
+                                        ),
+                                        isThreeLine: s.notes.trim().isNotEmpty,
+                                        trailing: PopupMenuButton<String>(
+                                          onSelected: (v) {
+                                            if (v == 'edit') _editSideEffect(s);
+                                            if (v == 'delete') _deleteSideEffect(s);
+                                          },
+                                          itemBuilder: (context) => const [
+                                            PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                            PopupMenuItem(value: 'delete', child: Text('Delete')),
+                                          ],
+                                        ),
+                                      )),
                               ],
                             ),
                           ),
                           const SizedBox(height: 16),
                           PawPulseCard(
-                            icon: Icons.medication_rounded,
-                            title: 'Active medications',
-                            subtitle: _activeMeds.isEmpty ? 'No active medications' : '${_activeMeds.length} active',
-                            child: _activeMeds.isEmpty
-                                ? const Text('Medications added for this pet will appear here.')
-                                : Column(
-                                    children: _activeMeds.map((m) {
-                                      final name = (m['name'] as String?) ?? 'Medication';
-                                      final dosage = m['dosage'];
-                                      final unit = (m['dosage_unit'] as String?) ?? '';
-                                      final freq = (m['frequency'] as String?) ?? '';
-                                      final detail = [if (dosage != null) '$dosage $unit'.trim(), if (freq.isNotEmpty) freq].where((e) => e.isNotEmpty).join(' • ');
-                                      return ListTile(
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(Icons.medication_outlined, color: scheme.primary),
-                                        title: Text(name),
-                                        subtitle: detail.isEmpty ? null : Text(detail),
-                                      );
-                                    }).toList(),
-                                  ),
-                          ),
-                          if (_pet!.notes.trim().isNotEmpty) ...[
-                            const SizedBox(height: 16),
-                            PawPulseCard(
-                              icon: Icons.notes_rounded,
-                              title: 'Notes',
-                              child: Text(_pet!.notes),
+                            icon: Icons.notes_outlined,
+                            title: 'Health notes',
+                            subtitle: 'For your reference',
+                            child: Text(
+                              pet.notes.trim().isNotEmpty
+                                  ? pet.notes.trim()
+                                  : 'No health notes yet. Use Edit to add allergies, conditions, or vet notes.',
                             ),
-                          ],
-                          const SizedBox(height: 20),
-                          OutlinedButton.icon(
-                            onPressed: _delete,
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            label: const Text('Delete pet'),
-                            style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
                           ),
                         ],
                       ),
@@ -191,36 +269,23 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Pet pet) {
-    final scheme = Theme.of(context).colorScheme;
-    final hasPhoto = pet.photoPath != null && File(pet.photoPath!).existsSync();
-    return PawPulseCard(
-      icon: Icons.pets_rounded,
-      title: pet.name,
-      subtitle: [pet.type, if (pet.breed.isNotEmpty) pet.breed].join(' • '),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 38,
-            backgroundColor: scheme.primaryContainer,
-            backgroundImage: hasPhoto ? FileImage(File(pet.photoPath!)) : null,
-            child: !hasPhoto ? Icon(Icons.pets_rounded, size: 36, color: scheme.primary) : null,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(pet.gender, style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: 4),
-                Text('Age/DOB: ${pet.ageOrDobLabel}', style: Theme.of(context).textTheme.bodySmall),
-                if (pet.weightKg != null) Text('Weight: ${pet.weightKg} kg', style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+  static Color _severityColor(BuildContext context, String severity) {
+    switch (severity) {
+      case 'Severe':
+        return Theme.of(context).colorScheme.error;
+      case 'Moderate':
+        return Colors.orange;
+      default:
+        return Colors.amber.shade800;
+    }
+  }
+
+  static String _fmt(String iso) {
+    final dt = DateTime.tryParse(iso);
+    if (dt == null) return iso;
+    final d = '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    final t = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    return '$d $t';
   }
 
   Widget _row(String label, String value) {
@@ -229,8 +294,43 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 110, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+          SizedBox(width: 90, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
           Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.pet});
+  final Pet pet;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final photo = pet.photoPath;
+    return PawPulseCard(
+      icon: Icons.pets_rounded,
+      title: pet.name,
+      subtitle: [pet.type, if (pet.breed.isNotEmpty) pet.breed].join(' • '),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 34,
+            backgroundColor: scheme.primaryContainer,
+            backgroundImage: (photo != null && photo.isNotEmpty && File(photo).existsSync()) ? FileImage(File(photo)) : null,
+            child: (photo == null || photo.isEmpty || !File(photo).existsSync())
+                ? Icon(Icons.pets_rounded, color: scheme.primary)
+                : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Keep ${pet.name}’s profile up to date so medications and reminders stay organized.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         ],
       ),
     );
