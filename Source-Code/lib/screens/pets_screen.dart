@@ -6,6 +6,7 @@ import '../models/pet.dart';
 import '../services/pet_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import 'add_pet_screen.dart';
+import 'pet_profile_screen.dart';
 
 /// Pet list and management entry point.
 class PetsScreen extends StatefulWidget {
@@ -91,10 +92,12 @@ class _PetsScreenState extends State<PetsScreen> {
                   title: Text(pet.name),
                   subtitle: Text([pet.type, if (pet.breed.isNotEmpty) pet.breed].join(' • ')),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${pet.name} profile details will be available in the next step.')),
+                  onTap: () async {
+                    if (pet.id == null) return;
+                    final changed = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => PetProfileScreen(petId: pet.id!)),
                     );
+                    if (changed == true) _reload();
                   },
                 ),
               );

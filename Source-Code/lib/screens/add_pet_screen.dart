@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/pet.dart';
 import '../services/pet_service.dart';
 
 class AddPetScreen extends StatefulWidget {
-  const AddPetScreen({super.key});
+  const AddPetScreen({super.key, this.pet});
+
+  final Pet? pet;
 
   @override
   State<AddPetScreen> createState() => _AddPetScreenState();
@@ -31,6 +34,29 @@ class _AddPetScreenState extends State<AddPetScreen> {
 
   static const _types = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Fish', 'Hamster', 'Other'];
   static const _genders = ['Male', 'Female', 'Unknown'];
+
+  bool get _isEditing => widget.pet != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final pet = widget.pet;
+    if (pet != null) {
+      _name.text = pet.name;
+      _type = pet.type;
+      _breed.text = pet.breed;
+      _age.text = pet.ageText ?? '';
+      _weight.text = pet.weightKg?.toString() ?? '';
+      _allergies.text = pet.allergies;
+      _conditions.text = pet.medicalConditions;
+      _notes.text = pet.notes;
+      _gender = pet.gender;
+      _photoPath = pet.photoPath;
+      if (pet.dateOfBirth != null && pet.dateOfBirth!.isNotEmpty) {
+        _dob = DateTime.tryParse(pet.dateOfBirth!);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -79,21 +105,43 @@ class _AddPetScreenState extends State<AddPetScreen> {
     setState(() => _saving = true);
     try {
       final weightText = _weight.text.trim();
-      await PetService().addPet(
-        name: _name.text,
-        type: _type!,
-        breed: _breed.text,
-        dateOfBirth: _dob == null ? null : _formatDate(_dob!),
-        ageText: _age.text,
-        gender: _gender!,
-        weightKg: weightText.isEmpty ? null : double.parse(weightText),
-        allergies: _allergies.text,
-        medicalConditions: _conditions.text,
-        notes: _notes.text,
-        photoPath: _photoPath,
-      );
+      final service = PetService();
+      if (_isEditing) {
+        await service.updatePet(
+          Pet(
+            id: widget.pet!.id,
+            userId: widget.pet!.userId,
+            name: _name.text.trim(),
+            type: _type!,
+            breed: _breed.text.trim(),
+            dateOfBirth: _dob == null ? null : _formatDate(_dob!),
+            ageText: _age.text.trim().isEmpty ? null : _age.text.trim(),
+            gender: _gender!,
+            weightKg: weightText.isEmpty ? null : double.parse(weightText),
+            allergies: _allergies.text.trim(),
+            medicalConditions: _conditions.text.trim(),
+            notes: _notes.text.trim(),
+            photoPath: _photoPath,
+            createdAt: widget.pet!.createdAt,
+          ),
+        );
+      } else {
+        await service.addPet(
+          name: _name.text,
+          type: _type!,
+          breed: _breed.text,
+          dateOfBirth: _dob == null ? null : _formatDate(_dob!),
+          ageText: _age.text,
+          gender: _gender!,
+          weightKg: weightText.isEmpty ? null : double.parse(weightText),
+          allergies: _allergies.text,
+          medicalConditions: _conditions.text,
+          notes: _notes.text,
+          photoPath: _photoPath,
+        );
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pet saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_isEditing ? 'Pet updated.' : 'Pet saved.')));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -107,7 +155,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Pet')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Pet' : 'Add Pet')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -213,7 +261,9 @@ class _AddPetScreenState extends State<AddPetScreen> {
                   Expanded(
                     child: FilledButton(
                       onPressed: _saving ? null : _save,
-                      child: _saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save pet'),
+                      child: _saving
+                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(_isEditing ? 'Save changes' : 'Save pet'),
                     ),
                   ),
                 ],
