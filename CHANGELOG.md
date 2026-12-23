@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1396ae8] - 2026-12-24 04:15:06 IST
+
+- **Progression**: `7248145` --> `1396ae8`
+- **New Commit Hash**: `1396ae8`
+- **Timestamp (IST)**: 2026-12-24 04:15:06 IST
+- **Commit Message**: `Daily medication schedule`
+
+### Progression Summary
+Added a daily medication schedule screen with date selection, pet filtering, and doses grouped by scheduled time.
+Connected the medication list to daily schedule and medication detail navigation with search, status, and pet filtering.
+Verified the stage with flutter analyze (no issues) and flutter test (10/10 passed).
+
+### Keylogger Report
+Newest keylogger file is setup/keylogger/Windows/logs/2026-12-21__15-02-41.log (2.8 KB) from an earlier 2026-12-21 session.
+That log records VS Code /commit prompts and extension shortcut activity, not this daily schedule work.
+No new keylogger session log was produced for this stage, so it does not corroborate these edits.
+Only .gitkeep is tracked in setup/keylogger/Windows/logs/; session .log files remain untracked.
+
+---
 ## [7248145] - 2026-12-24 04:14:08 IST
 
 - **Progression**: `653f035` --> `7248145`
