@@ -1,13 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/dashboard_service.dart';
 import '../widgets/paw_pulse_components.dart';
 import '../widgets/paw_pulse_logo.dart';
 
 /// Dashboard overview for PawPulse.
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onNavigate});
 
   final ValueChanged<int>? onNavigate;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final _service = DashboardService();
+  late Future<DashboardStats> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _service.load();
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _future = _service.load();
+    });
+    await _future;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,108 +37,183 @@ class DashboardScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const PawPulseLogo(size: 30, tagline: 'Pet care companion'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Welcome to PawPulse',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Your pet medication care hub. Add a pet and medication to see today\'s schedule here.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: 20),
-          const PawPulseSectionHeader(title: 'At a glance'),
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Expanded(
-                child: PawPulseCareTile(
-                  icon: Icons.pets_rounded,
-                  label: 'Pets',
-                  value: '0',
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: PawPulseCareTile(
-                  icon: Icons.medication_rounded,
-                  label: 'Active meds',
-                  value: '0',
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: PawPulseCareTile(
-                  icon: Icons.alarm_rounded,
-                  label: 'Due today',
-                  value: '0',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          PawPulseCard(
-            icon: Icons.today_rounded,
-            title: 'Today\'s schedule',
-            subtitle: 'No medications scheduled yet',
-            child: Text(
-              'When you add medications, upcoming doses will appear here with quick actions.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-          const SizedBox(height: 16),
-          PawPulseCard(
-            icon: Icons.notifications_active_outlined,
-            title: 'Reminders',
-            subtitle: 'Stay on track',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Reminders will be available after you add a medication schedule.'),
-                const SizedBox(height: 12),
-                PawPulsePrimaryButton(
-                  label: 'Go to Medications',
-                  icon: Icons.medication_outlined,
-                  onPressed: () => onNavigate?.call(2),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          PawPulseCard(
-            icon: Icons.favorite_rounded,
-            title: 'Quick actions',
-            subtitle: 'Common tasks',
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: () => onNavigate?.call(1),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Add pet'),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => onNavigate?.call(2),
-                  icon: const Icon(Icons.add_alarm_rounded),
-                  label: const Text('Add medication'),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => onNavigate?.call(3),
-                  icon: const Icon(Icons.history_rounded),
-                  label: const Text('View history'),
-                ),
-              ],
-            ),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
+      ),
+      body: FutureBuilder<DashboardStats>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: PawPulseCard(
+                  icon: Icons.error_outline_rounded,
+                  title: 'Could not load dashboard',
+                  subtitle: 'Pull to refresh or try again',
+                  child: FilledButton(onPressed: _refresh, child: const Text('Retry')),
+                ),
+              ),
+            );
+          }
+
+          final stats = snapshot.data!;
+          final name = stats.user?.name.trim();
+          final greeting = (name == null || name.isEmpty) ? 'Welcome to PawPulse' : 'Welcome back, $name';
+          final hasPets = stats.petCount > 0;
+          final hasMeds = stats.activeMedicationCount > 0;
+
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(greeting, style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 6),
+                Text(
+                  hasPets
+                      ? 'Here is your pet medication overview for today.'
+                      : 'Add a pet and medication to start tracking care with confidence.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 20),
+                const PawPulseSectionHeader(title: 'At a glance'),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: PawPulseCareTile(icon: Icons.pets_rounded, label: 'Pets', value: '${stats.petCount}')),
+                    const SizedBox(width: 12),
+                    Expanded(child: PawPulseCareTile(icon: Icons.medication_rounded, label: 'Active meds', value: '${stats.activeMedicationCount}')),
+                    const SizedBox(width: 12),
+                    Expanded(child: PawPulseCareTile(icon: Icons.alarm_rounded, label: 'Due today', value: '${stats.dueTodayCount}')),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PawPulseCareTile(
+                        icon: Icons.check_circle_outline_rounded,
+                        label: 'Completed',
+                        value: '${stats.completedTodayCount}',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: PawPulseCareTile(
+                        icon: Icons.error_outline_rounded,
+                        label: 'Missed',
+                        value: '${stats.missedTodayCount}',
+                        tint: stats.missedTodayCount > 0 ? const Color(0xFFFFEDE5) : null,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                PawPulseCard(
+                  icon: Icons.today_rounded,
+                  title: "Today's medication schedule",
+                  subtitle: hasMeds ? 'Scheduled doses for today' : 'No medications scheduled yet',
+                  child: hasMeds
+                      ? Text(
+                          stats.dueTodayCount == 0
+                              ? 'No doses are due today. You can review upcoming schedules in Medications.'
+                              : 'You have ${stats.dueTodayCount} dose(s) scheduled today. ${stats.completedTodayCount} completed, ${stats.missedTodayCount} missed.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        )
+                      : Text(
+                          'When you add medications, upcoming doses will appear here with quick actions.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                ),
+                const SizedBox(height: 16),
+                PawPulseCard(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Upcoming reminders',
+                  subtitle: hasMeds ? 'Reminders follow your medication schedules' : 'No reminders yet',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hasMeds
+                            ? 'Medication reminders will appear here as schedules are configured.'
+                            : 'Reminders will be available after you add a medication schedule.',
+                      ),
+                      const SizedBox(height: 12),
+                      PawPulsePrimaryButton(
+                        label: 'Go to Medications',
+                        icon: Icons.medication_outlined,
+                        onPressed: () => widget.onNavigate?.call(2),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!hasPets) ...[
+                  const SizedBox(height: 16),
+                  PawPulseCard(
+                    icon: Icons.pets_rounded,
+                    title: 'Add your first pet',
+                    subtitle: 'Start with a pet profile',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Create a pet profile so PawPulse can organize medicines and reminders for the right companion.'),
+                        const SizedBox(height: 12),
+                        PawPulsePrimaryButton(
+                          label: 'Add pet',
+                          icon: Icons.add_rounded,
+                          onPressed: () => widget.onNavigate?.call(1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                PawPulseCard(
+                  icon: Icons.favorite_rounded,
+                  title: 'Quick actions',
+                  subtitle: 'Common tasks',
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => widget.onNavigate?.call(1),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Add pet'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => widget.onNavigate?.call(2),
+                        icon: const Icon(Icons.add_alarm_rounded),
+                        label: const Text('Add medication'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => widget.onNavigate?.call(3),
+                        icon: const Icon(Icons.history_rounded),
+                        label: const Text('View history'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => widget.onNavigate?.call(4),
+                        icon: const Icon(Icons.person_outline_rounded),
+                        label: const Text('Profile'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 }
+
