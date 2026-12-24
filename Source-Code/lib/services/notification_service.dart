@@ -29,12 +29,14 @@ class NotificationService {
     }
     tz.initializeTimeZones();
     try {
-      final dynamic localName = await FlutterTimezone.getLocalTimezone();
-      final name = localName is String ? localName : localName.toString();
-      tz.setLocalLocation(tz.getLocation(name));
-    } catch (_) {
-      tz.setLocalLocation(tz.getLocation('UTC'));
-    }
+  final localTimezone = await FlutterTimezone.getLocalTimezone();
+  tz.setLocalLocation(
+    tz.getLocation(localTimezone.identifier),
+  );
+} catch (error) {
+  debugPrint('Timezone initialization failed: $error');
+  tz.setLocalLocation(tz.getLocation('Etc/UTC'));
+}
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: android);
